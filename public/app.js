@@ -368,7 +368,17 @@ $('#install-app').onclick=async()=>{if(installPrompt){const prompt=installPrompt
 // Area requests are debounced and stale replies cannot change the camera or results.
 function queueAreaLookup(){clearTimeout(areaTimer);areaRequest?.abort();sharedCourtRequest?.abort();areaTimer=setTimeout(()=>{lookupMapArea();reloadSharedCourts();},700);}
 const sameName=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-function mergeDirectory(found){const added=[];for(const c of found){if(courts.some(x=>x.id===c.id))continue;if(courts.some(x=>!x.directory&&!x.legacyDemo&&(Math.abs(x.lat-c.lat)<.0006&&Math.abs(x.lng-c.lng)<.0006||sameName(x.name)&&sameName(x.name)===sameName(c.name)&&planMiles(x,c)<.4)))continue;courts.push(c);added.push(c.id);}return added;}
+// Directory courts that repeat a saved court (same spot, or same name within 0.4 mi) are skipped. Saved courts are
+// bucketed on a 0.02° grid with names normalised once, so each directory court is only compared with its neighbours.
+function mergeDirectory(found){
+ const ids=new Set(courts.map(x=>x.id)),grid=new Map(),cell=v=>Math.floor(v*50);
+ for(const x of courts){if(x.directory||x.legacyDemo||!Number.isFinite(x.lat))continue;const k=cell(x.lat)+':'+cell(x.lng);if(!grid.has(k))grid.set(k,[]);grid.get(k).push({x,key:sameName(x.name)});}
+ const added=[],isDuplicate=c=>{const key=sameName(c.name),la=cell(c.lat),lo=cell(c.lng);
+  for(let a=la-1;a<=la+1;a++)for(let b=lo-1;b<=lo+1;b++)for(const {x,key:k} of grid.get(a+':'+b)||[])if(Math.abs(x.lat-c.lat)<.0006&&Math.abs(x.lng-c.lng)<.0006||k&&k===key&&planMiles(x,c)<.4)return true;
+  return false;};
+ for(const c of found){if(ids.has(c.id)||isDuplicate(c))continue;courts.push(c);ids.add(c.id);added.push(c.id);}
+ return added;
+}
 async function lookupMapArea(force=false){
  clearTimeout(areaTimer);areaRequest?.abort();$('#retry-courts').hidden=true;if($('#discover-screen').hidden){areaMessage='';updateAreaStatus();return;}const b=leafletMap.getBounds(),box={south:b.getSouth(),west:b.getWest(),north:b.getNorth(),east:b.getEast()};
  if(leafletMap.getZoom()>=9){const directory=new AbortController();areaRequest=directory;try{const found=await loadDirectoryCourts(box,{signal:directory.signal});if(directory.signal.aborted)return;const added=mergeDirectory(found.courts);if(found.covered&&!force){areaMessage='court directory · OpenStreetMap'+(found.checkedAt?' · updated '+found.checkedAt:'');if(tab==='discover'&&added.length)renderDiscover();else updateAreaStatus();return;}}catch{if(directory.signal.aborted)return;}}

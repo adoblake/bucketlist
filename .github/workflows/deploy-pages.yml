@@ -1,0 +1,55 @@
+# Publishes the phone web app (web-dist) to the gh-pages branch that GitHub Pages serves,
+# so the live site always matches main: on every push to main, after each monthly court refresh, or by hand.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ['Refresh court directory']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build:web
+      - name: Publish to gh-pages
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898699+github-actions[bot]@users.noreply.github.com'
+          git fetch --depth 1 origin gh-pages
+          git worktree add -f site FETCH_HEAD
+          # Mirror web-dist exactly (removes files no longer built), keeping the branch's git metadata.
+          find site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a web-dist/. site/
+          cd site
+          git add -A
+          if git diff --cached --quiet; then echo 'Site already up to date.'; exit 0; fi
+          git commit -q -m "Deploy site from main ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
