@@ -13,7 +13,9 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
  await context.route('https://tile.openstreetmap.org/**',r=>r.fulfill({contentType:'image/png',body:pixel}));
  await context.route('**/api/interpreter?**',r=>r.fulfill({json:{elements:[]}}));
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
- const openUpdates=async()=>{if(!await page.locator('#location-updates').evaluate(e=>e.open))await page.locator('#location-updates summary').click();};
+ // Reduced-motion transitions still take a frame; let the panel settle before measuring it.
+ const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const openUpdates=async()=>{if(!await page.locator('#location-updates').evaluate(e=>e.open))await page.locator('#location-updates summary').click();await settle();};
  try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.locator('#location-updates[open]').waitFor();
@@ -27,6 +29,8 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.evaluate(()=>localStorage.getItem('bucketlist-theme')),'light');
   await openUpdates();
+  // Reduced-motion transitions still take a frame, so wait for the theme colour to settle.
+  await page.waitForFunction(dark=>getComputedStyle(document.querySelector('#location-updates-panel')).backgroundColor!==dark,darkPanel);
   const lightPanel=await page.locator('#location-updates-panel').evaluate(e=>getComputedStyle(e).backgroundColor);
   assert.notEqual(darkPanel,lightPanel);
   assert.equal(await page.locator('#appearance-toggle').getAttribute('aria-label'),'Switch to dark mode');

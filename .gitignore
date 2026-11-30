@@ -10,3 +10,5 @@ community-dist/
 .community-local.sqlite*
 
 .cache/
+
+accessibility-report/
