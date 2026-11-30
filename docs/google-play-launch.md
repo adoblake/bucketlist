@@ -11,7 +11,7 @@ The wrapper is the easy part. Most of the work below is about hosting, accounts 
 | Tests | `npm run test:all` builds everything, starts local servers, and runs 70 unit tests plus 15 browser suites. **18/18 pass.** |
 | Account deletion | **Built.** It's in-app (Groups & chat → Account → Delete my account) and on a public page (`/legal/delete-account`). |
 | Report, block, rules, moderation | **Built.** Players can report messages, players, courts, photos and games, and can block other players. Everyone accepts the community rules at sign-up. Moderators have a review screen. |
-| Privacy policy and rules pages | **Drafted** from what the code actually does, at `/legal/privacy` and `/legal/terms`. Linked from every app screen. **You need to add a support email and get them reviewed.** |
+| Privacy policy and rules pages | **Drafted** from what the code actually does, at `/legal/privacy` and `/legal/terms`. Linked from every app screen. Support email set (`bucketliststatsapp@gmail.com`, in `public/site-config.js`). **You still need to get them reviewed.** |
 | Install manifest | Has maskable icons, orientation, language and categories, which Android needs for a correct adaptive launcher icon. |
 | Hosting on one domain, and sign-in usable by everyone | **Not started.** Needs your decisions. See blockers 1–2. |
 
@@ -70,7 +70,7 @@ The public page `/legal/delete-account` explains all of this and goes in Play Co
 
 ### 5. Privacy policy and Data safety form (required)
 
-**Drafted.** `/legal/privacy` is written from what the code does. For example, precise location never reaches the server, and photos are re-saved on the device, which removes their GPS metadata. The page is linked from the map app's menu, sign-up and footers. **Before publishing:** set `SUPPORT_EMAIL` in `public/site-config.js` (the build warns while it's empty). Have someone qualified review the privacy policy and the rules: they're a plain-language draft, not legal advice. Use these Data safety answers:
+**Drafted.** `/legal/privacy` is written from what the code does. For example, precise location never reaches the server, and photos are re-saved on the device, which removes their GPS metadata. The page is linked from the map app's menu, sign-up and footers. Support contact: `bucketliststatsapp@gmail.com` (`SUPPORT_EMAIL` in `public/site-config.js`). **Before publishing:** have someone qualified review the privacy policy and the rules: they're a plain-language draft, not legal advice. Use these Data safety answers:
 
 - **Collected:**
   - Name/nickname
@@ -154,7 +154,7 @@ Commit the generated `android/` project, but not the keystore: add `*.keystore` 
 
 1. Choose and buy a domain. Decide on backend hosting (Cloudflare recommended).
 2. Move the map, `/play/` and `/community/` to that domain. Turn on email sign-in.
-3. ~~Build account deletion, report/block, terms acceptance and moderation~~ (done). Deploy the Worker, which applies migration `0002`. Set `MODERATOR_IDS` and `SUPPORT_EMAIL`.
+3. ~~Build account deletion, report/block, terms acceptance and moderation~~ (done). Deploy the Worker, which applies migration `0002`. Set `MODERATOR_IDS` (`SUPPORT_EMAIL` is set).
 4. Get the privacy policy and rules reviewed, then publish them. Switch the map tile provider.
 5. Decide whether the fictional demo content ships in the store build. Sample games currently appear as "games with open spots" at real parks. A Play reviewer may read that as misleading, and players may go looking for games that don't exist.
 6. Generate the TWA, upload to internal testing, and fix assetlinks verification.
