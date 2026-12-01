@@ -8,17 +8,19 @@ Product direction lives in `PRODUCT.md`.
 
 ## Verify
 - `npm test`
+- `npm run test:all` runs every browser suite on its own ports (set `BROWSER_EXECUTABLE` to a local Chromium if Playwright's bundled one isn't installed).
 - Browser suites need a server running on the port they expect, e.g. `PORT=3090 npm start`, then
   `APP_URL=http://127.0.0.1:3090 BROWSER_EXECUTABLE=/usr/bin/chromium npm run test:browser`.
   Also `test:showcase` (3092), `test:location` (3097), and `test:phone` after `build:web` + `preview:web`.
 
 ## Ship
-- Push source to `main`, then `npm run publish:web` (updates `gh-pages`, never force-pushes).
+- Merge to `main`: the **Deploy site** workflow builds `web-dist` and publishes it to `gh-pages` (also after each monthly court refresh). `npm run publish:web` is the manual fallback; it never force-pushes.
+- The nationwide court directory (`public/data/us/`) is rebuilt monthly by the **Refresh court directory** workflow from Geofabrik extracts; don't hand-edit those files.
 - Community Worker: `npm run build:community`, then package `community-dist/`. Never ship the frontend `dist/` as the Worker.
 
 ## Gotchas
 - Never edit an applied migration. Use `npm run db:generate` for schema changes.
 - Honest data: sample and demo content stays labeled, with no invented ratings, occupancy or player counts. Unknown access info stays "unknown".
-- Times are stored as ISO instants and shown in the device's timezone. Proposed times aren't court reservations.
+- Times are stored as ISO instants and shown in the court's own time zone (worked out from its location). Proposed times aren't court reservations.
 - Leaflet is bundled in `public/vendor` (no CDN). Map tiles are blocked in cloud sessions, so never assert tile delivery in tests.
 - Codex also works in this repo. Keep instructions here, not in tool-specific files.

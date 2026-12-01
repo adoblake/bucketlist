@@ -19,7 +19,10 @@
     "test:courts": "node tests/courts.cjs",
     "test:location": "node tests/location.cjs",
     "db:generate": "drizzle-kit generate",
-    "build:community": "node scripts/build-community.mjs"
+    "build:community": "node scripts/build-community.mjs",
+    "test:all": "node scripts/run-all-tests.mjs",
+    "test:safety": "node tests/safety-browser.cjs",
+    "refresh:us-courts": "NODE_USE_ENV_PROXY=1 node scripts/build-us-courts.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
@@ -32,6 +35,7 @@
     "qrcode": "1.5.4"
   },
   "dependencies": {
+    "@photostructure/tz-lookup": "11.7.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
     "leaflet": "1.9.4",

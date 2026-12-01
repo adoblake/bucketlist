@@ -38,9 +38,11 @@ async function scan(page, name) {
 (async()=>{
   start('server.js',3160);start('scripts/community-local.mjs',3170);
   await Promise.all([ready(main),ready(shared+'/play/')]);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE||undefined});
   try {
     const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'America/Phoenix'});
+    // Fixture data only: keep the nationwide court directory (public/data/us) out of these scans.
+    await context.route('**/data/us/**',r=>r.fulfill({status:404,body:'directory not used in this test'}));
     await context.addInitScript(()=>{
       localStorage.setItem('bucketlist-release-seen','shared-courts-v1');
       Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(ok){ok({coords:{latitude:33.516,longitude:-111.909,accuracy:20}});}}});
@@ -102,7 +104,8 @@ async function scan(page, name) {
     await native.getByRole('button',{name:'Continue',exact:true}).click();
     
     await native.getByLabel('Park name',{exact:true}).waitFor();await scan(native,'court-form');
-    await native.getByLabel('Latitude',{exact:true}).fill('0');
+    // Bucketlist works anywhere, so use a latitude that can't exist.
+    await native.getByLabel('Latitude',{exact:true}).fill('95');
     await native.getByLabel('Longitude',{exact:true}).fill('0');
     await native.getByRole('button',{name:'Update pin from coordinates',exact:true}).click();
     assert.equal(await native.locator('.error').evaluate(e=>e===document.activeElement),true);
@@ -146,7 +149,7 @@ async function scan(page, name) {
     await native.locator('#pause-updates').click();
     assert.equal(await native.locator('#pause-updates').getAttribute('aria-pressed'),'true');
     const bob=await browser.newContext({extraHTTPHeaders:{Origin:shared}});await bob.addCookies([{url:shared,name:'community-local-user',value:'bob'}]);
-    assert.equal((await bob.request.post(shared+'/api/community/profile',{data:{name:'Fixture Bob'}})).ok(),true);
+    assert.equal((await bob.request.post(shared+'/api/community/profile',{data:{name:'Fixture Bob',acceptTerms:true}})).ok(),true);
     const groupId=groupHash.split('=')[1];
     const detail=await (await context.request.get(shared+'/api/community/groups/'+groupId)).json();
     const joined=await bob.request.post(shared+'/api/community/join',{data:{code:detail.group.invite_code}});
