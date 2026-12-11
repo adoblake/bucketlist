@@ -83,6 +83,10 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL$path")
             echo "$code $SITE_URL$path"; [ "$code" = 200 ] || { echo "::error::$SITE_URL$path returned $code"; exit 1; }
           done
+          email=$(node --input-type=module -e "import {SUPPORT_EMAIL} from './public/site-config.js';console.log(SUPPORT_EMAIL)")
+          for page in privacy terms delete-account; do
+            curl -fsS "${SITE_URL}legal/$page/" | grep -q "mailto:$email" || { echo "::error::${SITE_URL}legal/$page/ doesn't show the support email $email"; exit 1; }
+          done
           me=$(curl -fsS -H 'oai-authenticated-user-id: probe' -H 'oai-authenticated-user-email: probe@example.com' "${SITE_URL}api/community/me")
           echo "$me" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));if(d.signedIn){console.error('::error::Forged identity headers must never sign anyone in');process.exit(1)}console.log('Sign-in options:',JSON.stringify(d.auth))"
           echo "::notice::Live at $SITE_URL"
