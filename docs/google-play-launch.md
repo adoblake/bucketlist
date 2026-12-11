@@ -53,7 +53,7 @@ If the backend moves off ChatGPT Sites, the "Continue with ChatGPT" option goes 
 - Upcoming games the person hosts are cancelled, and their players are alerted.
 - Court pins stay on the map, anonymised.
 
-The public page `/legal/delete-account` explains all of this and goes in Play Console's account-deletion URL field.
+The public page `/legal/delete-account` explains all of this. For Play Console's account-deletion URL, use the copy that ships with the map site, https://adoblake.github.io/bucketlist/legal/delete-account/: it is published on every merge to `main`, with no separate deploy.
 
 **Left for you:** the Worker can't delete the email address held by the sign-in provider (Supabase) without a secret admin key. The deletion page promises to remove it within 30 days. Do that by hand, following [moderation.md](moderation.md), or add an admin-key integration later.
 
@@ -70,7 +70,7 @@ The public page `/legal/delete-account` explains all of this and goes in Play Co
 
 ### 5. Privacy policy and Data safety form (required)
 
-**Drafted.** `/legal/privacy` is written from what the code does. For example, precise location never reaches the server, and photos are re-saved on the device, which removes their GPS metadata. The page is linked from the map app's menu, sign-up and footers. Support contact: `bucketliststatsapp@gmail.com` (`SUPPORT_EMAIL` in `public/site-config.js`). **Before publishing:** have someone qualified review the privacy policy and the rules: they're a plain-language draft, not legal advice. Use these Data safety answers:
+**Drafted.** `/legal/privacy` is written from what the code does. For example, precise location never reaches the server, and photos are re-saved on the device, which removes their GPS metadata. The page is linked from the map app's menu, sign-up and footers. For Play Console's privacy policy URL, use https://adoblake.github.io/bucketlist/legal/privacy/ (the map site's copy, published on every merge to `main`). Support contact: `bucketliststatsapp@gmail.com` (`SUPPORT_EMAIL` in `public/site-config.js`). **Before publishing:** have someone qualified review the privacy policy and the rules: they're a plain-language draft, not legal advice. Use these Data safety answers:
 
 - **Collected:**
   - Name/nickname
