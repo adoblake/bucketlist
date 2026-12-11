@@ -20,6 +20,7 @@ const suites=[
  ['court-photos',{APP_URL:standalone}],['phone',{PHONE_URL:phone}],['app-updates',{APP_URL:phone}],
  ['community-browser',{COMMUNITY_URL:community}],['email-auth-browser',{COMMUNITY_URL:community}],['safety-browser',{COMMUNITY_URL:community}],
  ['play-browser',{COMMUNITY_ORIGIN:playOrigin,APP_URL:map}],['play-anywhere-browser',{COMMUNITY_ORIGIN:playOrigin}],
+ ['cloudflare',{CF_TEST_PORT:String(base+60)}],
 ].filter(([name])=>!filters.length||filters.some(f=>name.includes(f)));
 
 const run=(cmd,args,env={})=>new Promise(resolve=>{const child=spawn(cmd,args,{cwd:root,env:{...process.env,...env},stdio:['ignore','pipe','pipe']});let out='';child.stdout.on('data',d=>out+=d);child.stderr.on('data',d=>out+=d);child.on('close',code=>resolve({code,out}));});

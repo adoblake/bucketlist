@@ -32,5 +32,20 @@ const url=process.env.COMMUNITY_URL||'http://127.0.0.1:3120/community/';
  await page.setViewportSize({width:390,height:844});await code.fill('123456');await page.getByRole('button',{name:'Verify & continue',exact:true}).click();await page.getByRole('heading',{name:'What should we call you?',exact:true}).waitFor();
  await page.getByLabel('Your name or nickname').fill('Avery');await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('heading',{name:'Your invitation',exact:true}).waitFor();await page.getByText('Your invited crew',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>sessionStorage.getItem('bucketlist-pending-invite')),invite);
  await page.getByRole('button',{name:'Close',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.getByRole('button',{name:'Continue with email',exact:true}).waitFor();assert.equal(signedIn,false);assert.deepEqual(errors,[]);
- console.log('PASS: email signup/login UI, errors and retry, resend cooldown, change address, code autocomplete, light/dark, 320–1280px, preserved invitation, display name, signout; native options remain present. API mocked; no mail sent.');
+ // Hosts without ChatGPT (Cloudflare): email is the only way in, and shared games hand off here and get the player back.
+ {const ctx=await browser.newContext({viewport:{width:390,height:844}}),p2=await ctx.newPage(),errs=[];p2.on('pageerror',e=>errs.push(e.message));let emailOn=true,me2=null;
+  await p2.route('**/api/community/**',async route=>{const r=route.request(),path=new URL(r.url()).pathname.replace('/api/community','');let data={ok:true},status=200;
+   if(path==='/me')data={signedIn:!!me2,user:me2,auth:{email:emailOn,chatgpt:false},signIn:null,signOut:null,terms:{version:'2026-11-16'},legal:{privacy:'/legal/privacy',terms:'/legal/terms',deleteAccount:'/legal/delete-account'},reportReasons:{}};
+   else if(path==='/auth/email/start')data={ok:true,resendAfter:30};else if(path==='/auth/email/verify'){me2={id:'email:cf',method:'email',profile:null,termsAccepted:false};data={ok:true};}
+   else if(path==='/profile'){me2={...me2,profile:{name:'Jordan'},termsAccepted:true};data={profile:{name:'Jordan'}};}else if(path==='/groups')data={groups:[]};else throw Error('Unexpected request '+path);
+   await route.fulfill({status,json:data});});
+  await p2.goto(url+'#return=play');await p2.getByRole('button',{name:'Continue with email',exact:true}).waitFor();
+  assert.equal(await p2.getByRole('link',{name:/ChatGPT/}).count(),0,'no ChatGPT options without ChatGPT hosting');assert.doesNotMatch(await p2.locator('#app').innerText(),/ChatGPT/);
+  await p2.locator('#help').click();assert.doesNotMatch(await p2.locator('#modal').innerText(),/Continue with ChatGPT/);await p2.getByRole('button',{name:'Close',exact:true}).click();
+  await p2.getByRole('button',{name:'Continue with email',exact:true}).click();assert.equal(await p2.locator('#email-help').innerText(),'No password needed.');await p2.getByLabel('Email address',{exact:true}).fill('jordan@example.test');await p2.getByRole('button',{name:'Email me a code',exact:true}).click();
+  await p2.getByLabel('Email code',{exact:true}).fill('123456');await p2.getByRole('button',{name:'Verify & continue',exact:true}).click();await p2.getByLabel('Your name or nickname').fill('Jordan');
+  await Promise.all([p2.waitForURL(u=>new URL(u).pathname==='/play/'),p2.getByRole('button',{name:'Continue',exact:true}).click()]);
+  emailOn=false;me2=null;await p2.goto(url);await p2.getByText('Sign-in is being set up.',{exact:false}).waitFor();assert.equal(await p2.getByRole('button',{name:'Continue with email'}).count(),0);
+  assert.deepEqual(errs,[]);await ctx.close();}
+ console.log('PASS: email signup/login UI, errors and retry, resend cooldown, change address, code autocomplete, light/dark, 320–1280px, preserved invitation, display name, signout; native options remain present; email-only hosting hides ChatGPT and returns players to shared games after sign-in. API mocked; no mail sent.');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

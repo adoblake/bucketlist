@@ -1,0 +1,88 @@
+# Deploys the whole app (map, shared games, Groups & chat, API, legal pages) to Cloudflare Workers as one site.
+# Runs on every push to main, after each monthly court refresh, or by hand. It does nothing until the repository
+# has the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (see docs/cloudflare.md).
+# Optional repository variables: CF_CUSTOM_DOMAIN, EMAIL_AUTH_ENABLED, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, MODERATOR_IDS.
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ['Refresh court directory']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CF_CUSTOM_DOMAIN: ${{ vars.CF_CUSTOM_DOMAIN }}
+      EMAIL_AUTH_ENABLED: ${{ vars.EMAIL_AUTH_ENABLED }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      MODERATOR_IDS: ${{ vars.MODERATOR_IDS }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Check Cloudflare is connected
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare isn't connected yet, so nothing was deployed. Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/cloudflare.md)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: steps.ready.outputs.go == 'true'
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Unit tests
+        if: steps.ready.outputs.go == 'true'
+        run: npm test
+      - name: Find or create the database, photo bucket and address
+        if: steps.ready.outputs.go == 'true'
+        run: node scripts/cloudflare-resources.mjs >> "$GITHUB_ENV"
+      - name: Build
+        if: steps.ready.outputs.go == 'true'
+        run: node scripts/build-cloudflare.mjs
+      - name: Apply database migrations
+        if: steps.ready.outputs.go == 'true'
+        run: npx wrangler d1 migrations apply "$CF_D1_NAME" --remote -c cloudflare-dist/wrangler.json
+      - name: Deploy
+        if: steps.ready.outputs.go == 'true'
+        run: npx wrangler deploy -c cloudflare-dist/wrangler.json
+      - name: Check the live site
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          set -e
+          for i in 1 2 3 4 5 6; do curl -fsS -o /dev/null "$SITE_URL" && break; sleep 10; done
+          for path in "" "play/" "community/" "legal/privacy/" "data/us/index.json" "api/public/courts"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL$path")
+            echo "$code $SITE_URL$path"; [ "$code" = 200 ] || { echo "::error::$SITE_URL$path returned $code"; exit 1; }
+          done
+          me=$(curl -fsS -H 'oai-authenticated-user-id: probe' -H 'oai-authenticated-user-email: probe@example.com' "${SITE_URL}api/community/me")
+          echo "$me" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));if(d.signedIn||d.auth.chatgpt!==false){console.error('::error::ChatGPT identity headers must be ignored on Cloudflare');process.exit(1)}console.log('Sign-in options:',JSON.stringify(d.auth))"
+          echo "::notice::Live at $SITE_URL"

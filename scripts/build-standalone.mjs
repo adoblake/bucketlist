@@ -1,4 +1,5 @@
-import { PUBLIC_APP_URL } from '../public/site-config.js';
+import { siteUrls, siteConfigSource } from './site-urls.mjs';
+const { PUBLIC_APP_URL } = siteUrls();
 import QRCode from 'qrcode';
 import {readFile,writeFile} from 'node:fs/promises';
 let html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
@@ -14,7 +15,7 @@ const gamePlanCSS=(await readFile(new URL('../public/game-plan.css',import.meta.
 html=html.replace('<link rel="stylesheet" href="/game-plan.css">',()=>'<style>'+gamePlanCSS+'</style>');
 const embeddedCourtPhoto='data:image/jpeg;base64,'+(await readFile(new URL('../public/photos/encanto-courts.jpg',import.meta.url))).toString('base64');
 const courtPhotoCode=(await readFile(new URL('../public/court-photos.js',import.meta.url),'utf8')).replace(/^import .*?;\n/gm,'').replace(/^export /gm,'').replace("'./photos/encanto-courts.jpg'",JSON.stringify(embeddedCourtPhoto));
-const siteConfigCode=(await readFile(new URL('../public/site-config.js',import.meta.url),'utf8')).replace(/^export /gm,'');
+const siteConfigCode=(await siteConfigSource()).replace(/^export /gm,'');
 const appUpdatesCode=(await readFile(new URL('../public/app-updates.js',import.meta.url),'utf8')).replace(/^import .*?;\n/gm,'').replace(/^export /gm,'');
 const gamePlanCode=(await readFile(new URL('../public/game-plan.js',import.meta.url),'utf8')).replace(/^export /gm,'').replace(/^import .*?;\n/gm,'');
 const uiIconsCode=(await readFile(new URL('../public/ui-icons.js',import.meta.url),'utf8')).replace(/^export /gm,'');
@@ -37,5 +38,6 @@ html=html.replace('<link rel="stylesheet" href="/leaflet.css">',()=>'<style>'+le
 html='<!-- Leaflet 1.9.4 license\n'+await readFile(new URL('../public/vendor/leaflet/LICENSE',import.meta.url),'utf8')+'\n-->\n'+html;
 html='<!-- Leaflet.markercluster MIT license\n'+clustersLicense+'\n-->\n'+html;
 html=html.replace(/\r\n/g,'\n').replace(/[ \t]+$/gm,'');
-await writeFile(new URL('../BucketList.html',import.meta.url),html);
+// BUILD_OUT (a folder, used by build-cloudflare.mjs) keeps alternate builds away from the committed BucketList.html.
+await writeFile(new URL('BucketList.html',process.env.BUILD_OUT?new URL(process.env.BUILD_OUT.replace(/\/?$/,'/'),new URL('../',import.meta.url)):new URL('../',import.meta.url)),html);
 console.log('Built BucketList.html: standalone app with embedded styles and scripts. Street map tiles require Internet; Google directions open externally.');
