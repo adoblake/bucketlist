@@ -44,7 +44,7 @@ html:not([data-theme=dark]) #group-list .badge{color:#fff}
 <h2>What we collect</h2>
 <h3>When you sign in</h3>
 <ul>
-<li><strong>Account identifier.</strong> A stable ID from the sign-in method you choose: ChatGPT, Google through ChatGPT, or an email code. We use it to recognise your account. It is never shown to other players.</li>
+<li><strong>Account identifier.</strong> A stable ID created when you sign in with an email code. We use it to recognise your account. It is never shown to other players.</li>
 <li><strong>Email address.</strong> If you use an email code, your email goes to our sign-in provider (Supabase) to send and check the code. We don't show it to other players. For abuse limits, we keep a one-way hash of it for up to two hours.</li>
 <li><strong>Display name.</strong> The name or nickname you choose.</li>
 <li><strong>Rules acceptance.</strong> The date you accepted the community rules, and which version.</li>
@@ -78,7 +78,6 @@ html:not([data-theme=dark]) #group-list .badge{color:#fff}
 <h2>Services we rely on</h2>
 <ul>
 <li><strong>Hosting and database:</strong> store the data described above.</li>
-<li><strong>OpenAI:</strong> handles sign-in if you choose Continue with ChatGPT or Google through ChatGPT.</li>
 <li><strong>Supabase:</strong> handles email-code sign-in.</li>
 <li><strong>OpenStreetMap:</strong> provides map images. Its place service (Nominatim) receives the place names you search for and your area rounded to about 1 km. Its court lookup (Overpass) receives the visible map area.</li>
 <li><strong>Esri World Imagery:</strong> receives a court's coordinates to show its aerial photo.</li>
