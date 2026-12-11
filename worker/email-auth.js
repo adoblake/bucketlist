@@ -34,7 +34,7 @@ export function createEmailAuth(request,env,{fetch:authFetch=globalThis.fetch}={
  function clearCookies(){setCookies(incoming.filter(c=>ours(c.name)).map(c=>({name:c.name,value:'',options:{maxAge:0}})));}
  let client;
  function managedClient(){
-  if(!config)throw new EmailAuthError(503,'Email sign-in is not available yet. Please use ChatGPT for now.');
+  if(!config)throw new EmailAuthError(503,'Sign-in isn’t switched on yet. Please check back soon.');
   return client??=createServerClient(config.url,config.key,{
    cookieOptions:{name:cookieName,...fixedOptions,maxAge:60*60*24*30},
    cookies:{getAll:()=>incoming,setAll:setCookies},

@@ -84,5 +84,5 @@ jobs:
             echo "$code $SITE_URL$path"; [ "$code" = 200 ] || { echo "::error::$SITE_URL$path returned $code"; exit 1; }
           done
           me=$(curl -fsS -H 'oai-authenticated-user-id: probe' -H 'oai-authenticated-user-email: probe@example.com' "${SITE_URL}api/community/me")
-          echo "$me" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));if(d.signedIn||d.auth.chatgpt!==false){console.error('::error::ChatGPT identity headers must be ignored on Cloudflare');process.exit(1)}console.log('Sign-in options:',JSON.stringify(d.auth))"
+          echo "$me" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));if(d.signedIn){console.error('::error::Forged identity headers must never sign anyone in');process.exit(1)}console.log('Sign-in options:',JSON.stringify(d.auth))"
           echo "::notice::Live at $SITE_URL"

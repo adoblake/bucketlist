@@ -5,11 +5,11 @@ Google Play expects apps with chat and user uploads to act on reports. This page
 ## Make yourself a moderator
 
 1. Sign in to Groups & chat with the account you'll moderate from.
-2. Find your account ID by opening `/api/community/me` in the same browser. Copy `user.id`, which looks like `chatgpt:…` or `email:…`.
-3. In the Worker's runtime settings, set `MODERATOR_IDS` to that ID. For several moderators, separate the IDs with commas. Then redeploy.
+2. Find your account ID by opening `/api/community/me` in the same browser. Copy `user.id`, which looks like `email:…`.
+3. In GitHub → Settings → Secrets and variables → Actions → Variables, set `MODERATOR_IDS` to that ID. For several moderators, separate the IDs with commas. Then run **Deploy to Cloudflare** again.
 4. Reload Groups & chat. A **Review reports** button appears on the home screen.
 
-For local testing, run `MODERATOR_IDS=chatgpt:local-mod PORT=3120 node scripts/community-local.mjs`. Then sign in with the cookie `community-local-user=mod`.
+For local testing, run `npm run build:community`, then `MODERATOR_IDS=local:mod PORT=3120 node scripts/community-local.mjs`, and open `http://127.0.0.1:3120/local-signin?as=mod` to sign in as the test moderator.
 
 ## Handling a report
 

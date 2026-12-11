@@ -6,10 +6,10 @@ import {mockEmailProvider} from './helpers/email-provider.js';
 
 const EMAIL='player@example.test';
 function fixture(extraEnv={}){
- const DB=testDatabase(),provider=mockEmailProvider(),env={DB,EMAIL_AUTH_ENABLED:'true',SUPABASE_URL:'https://auth.example.test',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_mock_public_key_for_tests',...extraEnv};
+ const DB=testDatabase(),provider=mockEmailProvider(),env={DB,EMAIL_AUTH_ENABLED:'true',SUPABASE_URL:'https://auth.example.test',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_mock_public_key_for_tests',LOCAL_IDENTITY:r=>r.headers.get('x-local-user'),...extraEnv};
  const jar=new Map();
  async function request(path,method='GET',body,{cookies=jar,native,headers={}}={}){
-  const h={'Content-Type':'application/json',Cookie:[...cookies].map(([name,value])=>name+'='+value).join('; '),...(native?{'oai-authenticated-user-id':native,'oai-authenticated-user-email':EMAIL}:{}),...headers};
+  const h={'Content-Type':'application/json',Cookie:[...cookies].map(([name,value])=>name+'='+value).join('; '),...(native?{'x-local-user':native}:{}),...headers};
   const response=await communityApi(new Request('https://groups.example.test/api/community'+path,{method,headers:h,...(body===undefined?{}:{body:JSON.stringify(body)})}),env,{waitUntil(p){p.catch(()=>{});}},{fetch:provider.fetch});
   const setCookies=response.headers.getSetCookie();for(const c of setCookies){const pair=c.split(';')[0],i=pair.indexOf('='),name=pair.slice(0,i),value=pair.slice(i+1);if(value)cookies.set(name,value);else cookies.delete(name);}
   return {status:response.status,data:await response.json(),headers:response.headers,setCookies};
@@ -20,10 +20,10 @@ function fixture(extraEnv={}){
  return {DB,env,provider,jar,request,start,verify,signIn};
 }
 
-test('email is available only with enabled, safe provider configuration; native sign-in keeps working',async()=>{
+test('email is available only with enabled, safe provider configuration; other sign-in keeps working',async()=>{
  for(const vars of [{EMAIL_AUTH_ENABLED:'false'},{SUPABASE_PUBLISHABLE_KEY:''},{SUPABASE_URL:'http://auth.example.test'},{SUPABASE_PUBLISHABLE_KEY:'sb_secret_do_not_use_admin_keys'}]){
   const f=fixture(vars);assert.equal((await f.request('/me')).data.auth.email,false);assert.equal((await f.start()).status,503);assert.equal(f.provider.calls.length,0);
-  const native=await f.request('/me','GET',undefined,{native:'existing-player'});assert.equal(native.data.user.id,'chatgpt:existing-player');assert.equal(native.data.user.method,'chatgpt');
+  const native=await f.request('/me','GET',undefined,{native:'existing-player'});assert.equal(native.data.user.id,'local:existing-player');assert.equal(native.data.user.method,'local');
  }
 });
 
@@ -40,12 +40,12 @@ test('incorrect, expired, and already-used codes cannot establish a session',asy
  await f.verify();const saved=new Map(f.jar);f.jar.clear();assert.equal((await f.verify()).status,400);assert.equal((await f.request('/me')).data.signedIn,false);assert.ok(saved.size>0);
 });
 
-test('verified email sessions stay in secure server cookies and can share a group with native accounts',async()=>{
- const f=fixture(),signedIn=await f.signIn();const id=signedIn.data.user.id;assert.match(id,/^email:/);assert.equal(signedIn.data.user.method,'email');assert.equal(signedIn.data.user.profile,null);assert.equal(signedIn.data.signOut,null);
+test('verified email sessions stay in secure server cookies and can share a group with other accounts',async()=>{
+ const f=fixture(),signedIn=await f.signIn();const id=signedIn.data.user.id;assert.match(id,/^email:/);assert.equal(signedIn.data.user.method,'email');assert.equal(signedIn.data.user.profile,null);assert.equal('signOut' in signedIn.data,false);
  assert.doesNotMatch(JSON.stringify(signedIn.data),/access_token|refresh_token|player@example/);
  assert.equal((await f.request('/groups')).status,409,'display name required');
- await f.request('/profile','POST',{name:'Email player',acceptTerms:true});const g=(await f.request('/groups','POST',{name:'Email and ChatGPT crew'})).data.group;
- const nativeCookies=new Map();await f.request('/profile','POST',{name:'ChatGPT player',acceptTerms:true},{native:'friend',cookies:nativeCookies});await f.request('/join','POST',{code:g.invite_code},{native:'friend',cookies:nativeCookies});
+ await f.request('/profile','POST',{name:'Email player',acceptTerms:true});const g=(await f.request('/groups','POST',{name:'Email and local crew'})).data.group;
+ const nativeCookies=new Map();await f.request('/profile','POST',{name:'Local player',acceptTerms:true},{native:'friend',cookies:nativeCookies});await f.request('/join','POST',{code:g.invite_code},{native:'friend',cookies:nativeCookies});
  await f.request('/groups/'+g.id+'/messages','POST',{body:'See you at the court.',clientId:'email-message-1'});
  const received=await f.request('/groups/'+g.id+'/messages','GET',undefined,{native:'friend',cookies:nativeCookies});assert.equal(received.data.messages[0].user_id,id);assert.equal(received.data.messages[0].body,'See you at the court.');
  const outsider=await f.request('/groups/'+g.id+'/messages','GET',undefined,{native:'outsider',cookies:new Map()});assert.equal(outsider.status,409);
@@ -67,14 +67,14 @@ test('session refresh reaches the browser and revocation is checked by the auth 
  f.provider.access.clear();f.provider.refresh.clear();assert.equal((await f.request('/groups')).status,401);assert.equal(f.jar.size,0);
 });
 
-test('email signout clears the current session and does not merge or replace a native account',async()=>{
+test('email signout clears the current session and does not merge or replace another account',async()=>{
  const f=fixture();const emailId=(await f.signIn()).data.user.id;await f.request('/profile','POST',{name:'Email identity',acceptTerms:true});const saved=new Map(f.jar);
  assert.equal((await f.request('/auth/email/signout','POST',{})).status,200);assert.equal(f.jar.size,0);assert.equal((await f.request('/me')).data.signedIn,false);assert.equal((await f.request('/me','GET',undefined,{cookies:saved})).data.signedIn,false);
- const native=await f.request('/me','GET',undefined,{native:'same-person'});assert.equal(native.data.user.id,'chatgpt:same-person');assert.notEqual(native.data.user.id,emailId);assert.equal(native.data.user.profile,null);
+ const native=await f.request('/me','GET',undefined,{native:'same-person'});assert.equal(native.data.user.id,'local:same-person');assert.notEqual(native.data.user.id,emailId);assert.equal(native.data.user.profile,null);
 });
 
-test('native identity wins over leftover email cookies and expires those cookies without an external request',async()=>{
- const f=fixture();await f.signIn();const count=f.provider.calls.length;const native=await f.request('/me','GET',undefined,{native:'original-account'});assert.equal(native.data.user.id,'chatgpt:original-account');assert.equal(f.provider.calls.length,count);assert.equal(f.jar.size,0);
+test('a local test identity wins over leftover email cookies and expires those cookies without an external request',async()=>{
+ const f=fixture();await f.signIn();const count=f.provider.calls.length;const native=await f.request('/me','GET',undefined,{native:'original-account'});assert.equal(native.data.user.id,'local:original-account');assert.equal(f.provider.calls.length,count);assert.equal(f.jar.size,0);
  assert.equal((await f.request('/auth/email/start','POST',{email:EMAIL},{native:'original-account'})).status,409);
 });
 

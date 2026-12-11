@@ -4,10 +4,10 @@ On the map, **+ Add court** sits below Search courts, between the menu and Near 
 
 1. Find the park and choose **+ Add court**.
 2. Drag the orange pin, or tap its exact court location inside the park, then choose **Use this pin**.
-3. Continue through the existing ChatGPT sign-in, choose a display name if needed, and enter the park, city, and court name. A photo and finding-the-court notes are optional.
+3. Sign in with an email code, choose a display name if needed, and enter the park, city, and court name. A photo and finding-the-court notes are optional.
 4. Save the court. From its page, choose **Schedule a game here**. Other phones can find that court, open its game, and join.
 
-Browsing remains open. Adding, confirming, reporting a correction, hosting, and joining use a signed-in account. Google remains available through a Google-linked ChatGPT account. Independent email signup remains paused.
+Browsing remains open. Adding, confirming, reporting a correction, hosting, and joining use a signed-in account (email + one-time code; switched off until email sign-in is configured).
 
 ## What players see
 
@@ -26,7 +26,7 @@ Message/game alerts are optional per device. A host cancellation can notify part
 ## Development and deployment
 
 - The main app remains `https://adoblake.github.io/bucketlist/`.
-- Shared court/game pages use `https://bucketlist-recovered-oct29.adoblake.chatgpt.site/play/` with the same identity as private groups.
+- Shared court/game pages live at `/play/` on the shared service (`COMMUNITY_APP_URL`'s origin in `public/site-config.js`) and use the same sign-in as private groups.
 - Anonymous `/api/public/courts` and `/api/public/games` reads return bounded, paginated public records. The GitHub map omits credentials. CORS is confined to public reads; `/api/community/*` keeps its existing same-origin write and authentication checks.
 - Authenticated `/api/community/play/*` handles contributions, corrections, photos, games, and membership. Identity/ownership comes from the existing server authentication boundary.
 - D1 uses `DB`; uploaded photos use `BUCKET` in R2. `drizzle/0001_military_mentor.sql` adds six play tables alongside the existing community tables. Applied migrations remain immutable. The native Sites deployment applies schema migrations and provisions bindings before serving the saved Worker.

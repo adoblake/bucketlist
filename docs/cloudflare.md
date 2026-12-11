@@ -42,11 +42,11 @@ Set these under **Settings → Secrets and variables → Actions → Variables**
 | `EMAIL_AUTH_ENABLED`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Turn on email sign-in ([email-sign-in.md](email-sign-in.md)). Use the publishable key (`sb_publishable_…`), never the secret key. |
 | `MODERATOR_IDS` | Comma-separated account IDs that can review reports ([moderation.md](moderation.md)). On Cloudflare they look like `email:…`. |
 
-## What's different from ChatGPT Sites
+## Switching over
 
-- **Sign-in is email only.** "Continue with ChatGPT" works only on ChatGPT Sites, so the Cloudflare build hides it. It also ignores ChatGPT's identity headers, so nobody can fake them. Until email sign-in is turned on, people can browse but not sign in. The pages say sign-in is being set up.
-- **Fresh database.** Groups, messages, pinned courts and games on ChatGPT Sites stay there; Cloudflare starts empty. The nationwide court directory and the map are part of the site, so they're there from the first deploy.
-- **The current sites keep working.** GitHub Pages and ChatGPT Sites are unchanged until you switch over. Switching means pointing `public/site-config.js` at the new address, so the old map links people to it.
+- **Sign-in is email only.** The Worker trusts no identity headers. Until email sign-in is turned on, people can browse but not sign in, and the pages say sign-in is being set up.
+- **Fresh database.** Groups, messages, pinned courts and games on the earlier hosted copy aren't carried over; Cloudflare starts empty. The nationwide court directory and the map are part of the site, so they're there from the first deploy.
+- **The old map keeps working until you switch.** Switching means pointing `public/site-config.js` at the new address, so the GitHub Pages map sends people to it.
 
 ## Working on it locally
 
