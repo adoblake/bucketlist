@@ -1,0 +1,91 @@
+name: Community legal pages — live mobile checks
+on:
+  push:
+    branches:
+      - 'codex/check-community-legal-20261211-lbinr'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps webkit
+      - name: Check public legal routes and the map-menu link
+        run: |
+          node --input-type=module <<'NODE'
+          import {webkit,devices} from 'playwright';
+          import {mkdirSync,writeFileSync} from 'node:fs';
+          import {SUPPORT_EMAIL,PUBLIC_APP_URL,COMMUNITY_APP_URL} from './public/site-config.js';
+          const dir='legal-live-report';
+          mkdirSync(dir,{recursive:true});
+          const report={checkedAt:new Date().toISOString(),device:'Playwright WebKit, emulated iPhone 13 (not a physical phone)',supportEmail:SUPPORT_EMAIL,pages:[],mapMenu:null};
+          if(!SUPPORT_EMAIL||!SUPPORT_EMAIL.includes('@'))throw Error('A real support email must be configured.');
+          const browser=await webkit.launch();
+          const context=await browser.newContext({...devices['iPhone 13']});
+          const failures=[];
+          async function inspect(page,response,key,url){
+            const body=await page.locator('body').innerText();
+            const email=page.getByRole('link',{name:SUPPORT_EMAIL,exact:true});
+            const mailto=page.locator('a[href="mailto:'+SUPPORT_EMAIL+'"]');
+            const result={key,url,finalUrl:page.url(),status:response?.status()??null,emailVisible:await email.first().isVisible().catch(()=>false),mailtoCount:await mailto.count(),unresolvedPlaceholder:body.includes('__SUPPORT_CONTACT__')||body.includes('[support email not yet configured]')};
+            result.pass=result.status===200&&new URL(result.finalUrl).pathname===new URL(url).pathname&&result.emailVisible&&result.mailtoCount>0&&!result.unresolvedPlaceholder;
+            await page.screenshot({path:dir+'/'+key+'.png',fullPage:true});
+            return result;
+          }
+          try{
+            for(const key of ['privacy','terms','delete-account']){
+              const page=await context.newPage(),url=new URL('/legal/'+key,COMMUNITY_APP_URL).href;
+              try{
+                const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
+                const result=await inspect(page,response,key,url);report.pages.push(result);
+                if(!result.pass)failures.push(key+' did not return a visible support-email page');
+              }catch(e){report.pages.push({key,url,pass:false,error:e.message});failures.push(key+': '+e.message);}
+              finally{await page.close();}
+            }
+            const page=await context.newPage(),target=new URL('/legal/privacy',COMMUNITY_APP_URL).href;
+            let lastNavigation=null;
+            page.on('response',response=>{if(response.request().isNavigationRequest()&&response.frame()===page.mainFrame())lastNavigation=response;});
+            try{
+              const response=await page.goto(PUBLIC_APP_URL,{waitUntil:'domcontentloaded',timeout:45000});
+              if(response?.status()!==200)throw Error('The map app returned HTTP '+response?.status());
+              await page.locator('#menu-toggle').waitFor({state:'visible',timeout:20000});
+              await page.waitForTimeout(1800);
+              for(const selector of ['#app-update-dismiss','#dismiss-location-updates','#close-dialog']){
+                const control=page.locator(selector);
+                if(await control.isVisible().catch(()=>false))await control.click();
+              }
+              await page.locator('#menu-toggle').click();
+              const privacy=page.locator('#app-menu').getByRole('button',{name:'Privacy policy',exact:true});
+              await privacy.waitFor({state:'visible',timeout:10000});
+              await page.screenshot({path:dir+'/map-menu.png',fullPage:true});
+              await Promise.all([page.waitForURL(target,{waitUntil:'domcontentloaded',timeout:30000}),privacy.click()]);
+              const result=await inspect(page,lastNavigation,'map-menu-privacy',target);
+              report.mapMenu={...result,startedAt:PUBLIC_APP_URL,correctDestination:page.url()===target};
+              if(!report.mapMenu.pass||!report.mapMenu.correctDestination)failures.push('Privacy policy in the map menu did not open a working support-email page');
+            }catch(e){report.mapMenu={startedAt:PUBLIC_APP_URL,target,pass:false,error:e.message,finalUrl:page.url(),status:lastNavigation?.status()??null};failures.push('Map menu: '+e.message);await page.screenshot({path:dir+'/map-menu-error.png',fullPage:true}).catch(()=>{});}
+            finally{await page.close();}
+          }finally{
+            await context.close();await browser.close();
+            writeFileSync(dir+'/results.json',JSON.stringify(report,null,2));
+            console.log('LEGAL_LIVE_RESULT '+JSON.stringify(report));
+            console.log('No sign-in, email, account changes or production data writes were performed.');
+          }
+          if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
+          
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: community-legal-live-report
+          path: legal-live-report/
+          retention-days: 14
