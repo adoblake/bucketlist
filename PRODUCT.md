@@ -8,7 +8,7 @@ Find a real basketball court and the people to play with, nearby or at a destina
 
 1. Discover courts and upcoming runs by destination or opt-in current location.
 2. Join a lasting court community, with chat that continues between games.
-3. Start a game with a real time, player limit, play style, and meeting/access notes.
+3. Start a game with a real time, player limit, play style, who it’s for (open to everyone, a women’s run or a men’s run), and meeting/access notes.
 4. Join the roster, coordinate in game chat, and get directions.
 5. Opt into time-limited availability. The production service must expire presence and stop location updates when the app leaves the foreground.
 
