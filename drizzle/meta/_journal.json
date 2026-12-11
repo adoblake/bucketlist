@@ -22,6 +22,13 @@
       "when": 1794805159543,
       "tag": "0002_safety_and_account_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797016589045,
+      "tag": "0003_game_audience",
+      "breakpoints": true
     }
   ]
 }

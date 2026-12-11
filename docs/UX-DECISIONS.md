@@ -11,6 +11,7 @@ The basketball-pin silhouette from the supplied reference remains the primary co
 - Touch and keyboard: 44 × 64 pixel marker targets; accessible court names; Enter/Space selection; visible focus; Escape dismissal; controls independent of color. This is implementation guidance, not a claim of full WCAG conformance.
 - Public map → contextual court/game details → sign-in at the action. Court and game chats remain separate. Profile and stats sharing are still independently opt-in.
 - Street-map attribution stays visible. The base map stays readable in either app theme. When tiles fail, an explicit status explains that court pins remain available; no invented street map is drawn.
+- Who’s it for: a shared game can be open to everyone (the default), a women’s run or a men’s run. The host chooses it, the game card shows it, and the Games lists filter by it (the filter is remembered on the device). It lives on the game, not the profile: Bucketlist does not ask for or store anyone’s gender, so it is a label rather than a lock, anyone can still view and join, and misuse goes through the existing reports.
 
 ## References and evidence
 

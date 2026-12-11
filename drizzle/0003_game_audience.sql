@@ -1,0 +1,1 @@
+ALTER TABLE `play_games` ADD `audience` text DEFAULT 'open' NOT NULL;

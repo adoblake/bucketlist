@@ -25,3 +25,16 @@ test('courts and games work wherever players are, and each game keeps its courtâ
  const nearChicago=(await f.call(null,'/public/games?west=-88.2&south=41.5&east=-87.2&north=42.2')).data.games;assert.deepEqual(nearChicago.map(x=>x.id),[g.id]);
  assert.equal((await f.call(null,'/public/courts?west=-100&south=30&east=-80&north=50')).status,400,'very large areas still need zooming in');
 });
+test('a host can say who a game is for; it defaults to open, is validated, and reaches public listings',async()=>{
+ const f=await setup(),court=(await f.add()).data.court;
+ const open=await f.game(court);assert.equal(open.status,201);assert.equal(open.data.game.audience,'open','omitted means open to everyone');
+ const women=await f.game(court,'alice',{audience:'women',title:'Womenâ€™s run'});assert.equal(women.status,201);assert.equal(women.data.game.audience,'women');
+ assert.equal((await f.game(court,'bob',{audience:'men'})).data.game.audience,'men');
+ for(const audience of ['female','','WOMEN',null,7]){const r=await f.game(court,'casey',{audience});assert.equal(r.status,400,JSON.stringify(audience));assert.match(r.data.error,/who the game is for/);}
+ const listed=(await f.call(null,'/public/games?court='+encodeURIComponent(court.id))).data.games;
+ assert.deepEqual(listed.map(g=>g.audience).sort(),['men','open','women']);
+ assert.equal((await f.call(null,'/public/games/'+women.data.game.id)).data.game.audience,'women');
+ // A label, not a lock: anyone can still join.
+ assert.equal((await f.call('bob','/play/games/'+women.data.game.id+'/join','POST',{})).status,200);
+ assert.equal(f.DB.sql.prepare("SELECT COUNT(*) AS n FROM play_games WHERE audience NOT IN ('open','women','men')").get().n,0);
+});
