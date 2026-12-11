@@ -19,32 +19,24 @@ The wrapper is the easy part. Most of the work below is about hosting, accounts 
 
 ### 1. Put the whole app on one domain you own
 
-Today the app lives on three origins:
-
-- Map: `adoblake.github.io/bucketlist/` (GitHub Pages)
-- Shared courts and games: `bucketlist-recovered-oct29.adoblake.chatgpt.site/play/`
-- Groups and chat: `…chatgpt.site/community/`
+Until the Cloudflare site is live, the map is on GitHub Pages (`adoblake.github.io/bucketlist/`) and shared games and groups are on a separate hosted copy.
 
 A TWA proves it owns its website through the file `https://<domain>/.well-known/assetlinks.json`, and that file must sit at the **root** of the domain:
 
 - GitHub Pages can't do this from the `/bucketlist/` sub-path. It would need a separate `adoblake.github.io` repository.
-- On the `chatgpt.site` host, it's unknown whether that path can be served. Any origin that isn't verified opens with a visible browser address bar inside the app, which looks broken and reviewers notice it.
+- Any origin that isn't verified opens with a visible browser address bar inside the app, which looks broken and reviewers notice it.
 
 **Status:** the Cloudflare build is ready. It serves the map, `/play/`, `/community/`, the API and `/.well-known/assetlinks.json` from one origin, deployed by the **Deploy to Cloudflare** workflow. Follow [cloudflare.md](cloudflare.md) to connect your account. It works on a free `workers.dev` address right away; attach your own domain later with `CF_CUSTOM_DOMAIN`.
 
-**Recommendation:** buy a domain (about $10–20 per year) and serve the map, `/play/` and `/community/` from that one origin. The community Worker already serves `/play/` and `/community/`, so it can also serve the map's static files and `/.well-known/assetlinks.json`.
-
-There's a second reason to move the backend: it currently runs on OpenAI's ChatGPT Sites platform and depends on that platform's identity headers (`oai-authenticated-user-id`). Migrating it to Cloudflare Workers + D1 + R2 is the natural fit, because the code is already written against those APIs (`DB`, `BUCKET` bindings). It also puts the app's data and uptime under your own account.
+**Recommendation:** buy a domain (about $10–20 per year) and attach it with `CF_CUSTOM_DOMAIN`, so the Play listing uses an address you own.
 
 ### 2. Sign-in that every Android user and the Play reviewer can use
 
-Today, real sign-in requires a ChatGPT account. That's a barrier for players, and Google's reviewers need working credentials you give them in **App content → App access**.
+Sign-in is email + one-time code only. Until it's switched on, nobody can sign in, and Google's reviewers need working credentials you give them in **App content → App access**.
 
 - Turn on the email + one-time-code sign-in that's already built. See [email-sign-in.md](email-sign-in.md): a Supabase project, a custom SMTP sender, and `EMAIL_AUTH_ENABLED=true`.
 - Create a reviewer test account whose code they can get. For example, give the reviewer a dedicated inbox's password, or add a fixed-code bypass for one allow-listed review address.
 - Optional later: native "Sign in with Google".
-
-If the backend moves off ChatGPT Sites, the "Continue with ChatGPT" option goes away with it, and email sign-in becomes the main path.
 
 ### 3. Account deletion (Play policy, required)
 

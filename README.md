@@ -12,7 +12,7 @@ Accessibility work targets WCAG 2.2 AA. See [accessibility changes, repeatable c
 
 **Open Bucketlist: https://adoblake.github.io/bucketlist/**
 
-Source: https://github.com/adoblake/bucketlist. Shared courts and games: https://bucketlist-recovered-oct29.adoblake.chatgpt.site/play/. Shared groups and chat: https://bucketlist-recovered-oct29.adoblake.chatgpt.site/community/.
+Source: https://github.com/adoblake/bucketlist. Shared courts and games (`/play/`) and groups and chat (`/community/`) are moving to Cloudflare, where the whole app runs on one address; see [Cloudflare](docs/cloudflare.md). Until that address is live, the map links to the earlier hosted copy set in `public/site-config.js`.
 
 Court photos: court detail sheets now show aerial photographs centered on each venue’s stored coordinates, fetched from Esri World Imagery. Capture dates and provider credits appear when the source supplies them. Encanto Park also offers a verified basketball-court photograph from City of Phoenix Parks and Recreation; its publication date is distinct from the unknown capture date. Image errors offer retry and Maps/Street View links. No generic image is substituted for an unknown venue. Aerial images require Internet access and represent the provider’s dated photography.
 
@@ -36,7 +36,7 @@ Player-added court pins, photos, shared games, group membership, and messages us
 
 To verify the built phone package locally: run `npm run build:web`, then `npm run preview:web` in a separate terminal, then `npm run test:phone` (set `BROWSER_EXECUTABLE` when using a system Chromium). The default test checks the same repository subpath used by Pages, including offline service-worker reload.
 
-GitHub Pages deploys itself: the **Deploy site** workflow rebuilds `web-dist` and publishes it to `gh-pages` on every push to `main`, after each monthly court-directory refresh, and on demand from the Actions tab. `npm run publish:web` still works for a manual publish. The publisher updates `gh-pages` in the configured GitHub repository without force-pushing. To update the shared community service, run `npm run build:community`, commit and push the Site source, then package the contents of `community-dist/` (including `.openai/` and `dist/`) and publish that exact commit. The Worker manifest declares the `DB` D1 and `BUCKET` R2 bindings; migrations are included under `dist/.openai/drizzle/`. Do not package the frontend `dist/` snapshot as the community Worker.
+GitHub Pages deploys itself: the **Deploy site** workflow rebuilds `web-dist` and publishes it to `gh-pages` on every push to `main`, after each monthly court-directory refresh, and on demand from the Actions tab. `npm run publish:web` still works for a manual publish. The publisher updates `gh-pages` in the configured GitHub repository without force-pushing. The shared services (play, groups and chat, API) deploy with the whole app through the **Deploy to Cloudflare** workflow; see [Cloudflare](docs/cloudflare.md). `npm run build:community` builds just that Worker into `community-dist/worker.js` for local runs.
 
 ## Google Play
 
@@ -44,9 +44,9 @@ Bucketlist can ship to Google Play as a Trusted Web Activity once hosting, sign-
 
 ## Shared groups and chat
 
-The main **Chat** tab and account button open the shared community service. Sign-in uses ChatGPT, including Google through ChatGPT. The Google choice explains that a Google-linked ChatGPT account is required and that it can be created during sign-in. Players then choose a name or nickname; Bucketlist itself asks for no age, gender, religion, phone number, or public email.
+The main **Chat** tab and account button open the shared community service. Sign-in is **email + one-time code**: no password and no third-party account. Players then choose a name or nickname; Bucketlist itself asks for no age, gender, religion, phone number, or public email.
 
-Independent **email + one-time code** sign-in is implemented and locally tested, without requiring a ChatGPT account or password. It remains disabled in production until a Supabase auth project and public email sender are configured. See [email sign-in setup and verification](docs/email-sign-in.md) for the exact remaining owner setup, supported runtime settings, identity behavior, and mocked preview screenshots. The existing sign-in choices remain available.
+Email sign-in is implemented and locally tested, and stays switched off until a Supabase auth project and an email sender are configured. Until then the sign-in screens say "Sign-in is being set up" and browsing stays open. See [email sign-in setup](docs/email-sign-in.md).
 
 - Create invite-only groups, share an invitation, join, and exchange persistent messages across devices. Only authenticated members can access a group's messages. Live views refresh about every three seconds.
 - Group creators can replace invitations, remove members, delete messages, and delete their group. Members can leave and delete their own messages. Server-side validation, capacity checks, send deduplication, and per-account rate limits protect writes.
@@ -56,7 +56,7 @@ Independent **email + one-time code** sign-in is implemented and locally tested,
 - Message alerts are opt-in per device and use encrypted Web Push. Notification text does not include private message content. On iPhone/iPad, the community page must be added to Home Screen before enabling alerts. Delivery depends on browser/OS support and notification permission.
 - Returning court-app visitors see the release notice once; it can be reopened from **What’s new**. Existing open pages check for later releases. Merely possessing the URL does not make a visitor reachable for closed-app alerts.
 
-The community UI and API share one origin to use platform-owned authentication safely. Public visitors can see the entry page; group data requires a signed-in account and membership. The database stores display names, group memberships, messages, and optional push subscriptions. VAPID key material is generated and retained server-side. It is never bundled in the client.
+The community UI and API share one origin, so sign-in cookies stay first-party. Public visitors can see the entry page; group data requires a signed-in account and membership. The database stores display names, group memberships, messages, and optional push subscriptions. VAPID key material is generated and retained server-side. It is never bundled in the client.
 
 For local development: `npm run build:community`, then `PORT=3120 node scripts/community-local.mjs`. This loopback-only adapter simulates account identity and uses local SQLite; it is excluded from the deployed Worker. `npm test` covers server permissions and Web Push crypto. `node tests/community-browser.cjs` checks separate browser identities against that local preview. Generate future schema changes with `npm run db:generate`; never modify already-applied migrations.
 

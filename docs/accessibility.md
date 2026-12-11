@@ -39,7 +39,7 @@ node tests/accessibility.cjs
 - Keyboard only: every court detail, scheduler, profile/stats demonstration, private-group management and cancellation flow; no keyboard trap, obscured focus or unexpected focus change.
 - Real browser zoom at 200% and 400%, text spacing and large system text across all screens, dialogs and errors. Automated 320px checks cover representative states and do not prove every state.
 - Touch/low-vision review on real iPhone and Android, portrait/landscape, target spacing, focus visibility and high-contrast/forced-colors settings.
-- External ChatGPT/Google-linked authentication, session expiry and recovery. That service's accessibility was not tested by the local identity adapter. Independent email sign-in remains disabled.
+- Real email-code delivery, session expiry and recovery. Tests use a mocked sign-in service and the local test identity; email sign-in is switched off until it is configured.
 - Review map imagery/provider attribution, court photos and text alternatives with real provider responses. The map is inherently spatial; complete essential tasks must remain possible through forms/list controls.
 - Check for assistive-technology announcement noise during repeated roster/chat changes, and verify pause/resume behavior with a screen reader.
 

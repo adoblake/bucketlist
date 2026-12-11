@@ -1,5 +1,5 @@
 // Browser check for community rules, reporting, blocking, moderation, suspension, and account deletion.
-// Run against the local Worker: npm run build:community && PORT=3120 MODERATOR_IDS=chatgpt:local-mod node scripts/community-local.mjs
+// Run against the local Worker: npm run build:community && PORT=3120 MODERATOR_IDS=local:mod node scripts/community-local.mjs
 const {chromium}=require('playwright');const assert=require('node:assert/strict');
 const url=process.env.COMMUNITY_URL||'http://127.0.0.1:3120/community/',origin=new URL(url).origin,run=Date.now().toString(36),spam='spam-'+run+'.example';
 (async()=>{const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE||undefined,args:['--no-sandbox']});try{
@@ -35,7 +35,7 @@ const url=process.env.COMMUNITY_URL||'http://127.0.0.1:3120/community/',origin=n
  await bob.getByRole('button',{name:'Account',exact:true}).click();await bob.getByRole('button',{name:'Delete my account…',exact:true}).click();
  await bob.getByLabel('Type DELETE to confirm').fill('nope');await bob.getByRole('button',{name:'Permanently delete my account',exact:true}).click();await bob.locator('#modal .error',{hasText:'DELETE'}).waitFor();
  await bob.getByLabel('Type DELETE to confirm').fill('delete');await bob.getByRole('button',{name:'Permanently delete my account',exact:true}).click();
- await bob.getByRole('link',{name:'Continue with ChatGPT',exact:true}).waitFor({timeout:15000});
+ await bob.getByRole('heading',{name:'Sign in or join'}).waitFor({timeout:15000});await bob.getByText('Your account was deleted.').waitFor();
  await alice.getByRole('button',{name:'Group details',exact:true}).click();await alice.locator('#modal-title',{hasText:'Safety run'}).waitFor();await alice.locator('#modal .member').first().waitFor();assert.doesNotMatch(await alice.locator('#modal').innerText(),/Bob/);await alice.locator('#close-modal').click();
 
  // Legal pages load under their own CSP, in both themes.

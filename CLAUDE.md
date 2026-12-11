@@ -16,8 +16,8 @@ Product direction lives in `PRODUCT.md`.
 ## Ship
 - Merge to `main`: the **Deploy site** workflow builds `web-dist` and publishes it to `gh-pages` (also after each monthly court refresh). `npm run publish:web` is the manual fallback; it never force-pushes.
 - The nationwide court directory (`public/data/us/`) is rebuilt monthly by the **Refresh court directory** workflow from Geofabrik extracts; don't hand-edit those files.
-- Community Worker: `npm run build:community`, then package `community-dist/`. Never ship the frontend `dist/` as the Worker.
-- Cloudflare (one origin for map + `/play/` + `/community/` + API): the **Deploy to Cloudflare** workflow, once its secrets exist. Setup and local dev in `docs/cloudflare.md`. The Cloudflare build ignores ChatGPT identity headers; keep it that way.
+- Play/community Worker: ships only through the Cloudflare deploy. `npm run build:community` builds `community-dist/worker.js` for local runs. Never ship the frontend `dist/` as the Worker.
+- Cloudflare (one origin for map + `/play/` + `/community/` + API): the **Deploy to Cloudflare** workflow, once its secrets exist. Setup and local dev in `docs/cloudflare.md`. Sign-in is email only and the Worker trusts no identity headers; keep it that way (`env.LOCAL_IDENTITY` is a local/test-only hook).
 - Legal pages: edit `legal/*.html`. `scripts/legal-pages.mjs` renders them for both the Worker (`/legal/<page>`) and the map site (`legal/<page>/`); the map menu links to the map-site copies.
 
 ## Gotchas

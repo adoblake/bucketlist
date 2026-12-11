@@ -98,8 +98,9 @@ async function scan(page, name) {
     assert.equal(await page.evaluate(()=>document.activeElement.matches('#location-updates summary')),true);
     const native=await context.newPage();native.on('pageerror',e=>errors.push(e.message));
     await native.goto(shared+'/play/?action=add&lat=33.516&lng=-111.909&park=Accessibility%20Fixture%20Park&city=Scottsdale');
-    await native.getByRole('link',{name:'Continue with ChatGPT',exact:true}).waitFor();await scan(native,'play-signin');
-    await native.getByRole('link',{name:'Continue with ChatGPT',exact:true}).click();
+    await native.getByRole('heading',{name:'Sign in to continue'}).waitFor();await scan(native,'play-signin');
+    // The local server's test sign-in stands in for the email code, which needs the real sign-in service.
+    await native.goto(shared+'/local-signin?as=alice&return_to='+encodeURIComponent('/play/?action=add&lat=33.516&lng=-111.909&park=Accessibility%20Fixture%20Park&city=Scottsdale'));
     await native.getByLabel('Your name or nickname').fill('Fixture Alice');
     await native.getByRole('button',{name:'Continue',exact:true}).click();
     

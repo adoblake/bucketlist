@@ -1,5 +1,5 @@
 // Where the app lives. public/site-config.js holds the current production addresses (map on GitHub Pages,
-// community service on ChatGPT Sites). Setting SITE_URL builds everything for one origin instead, e.g.
+// shared play/community service on its earlier hosted copy). Setting SITE_URL builds everything for one origin instead, e.g.
 //   SITE_URL=https://bucketlist.example.workers.dev/ npm run build:cloudflare
 // The map is then served at SITE_URL, Groups & chat at SITE_URL/community/ and shared games at SITE_URL/play/.
 import {readFile} from 'node:fs/promises';

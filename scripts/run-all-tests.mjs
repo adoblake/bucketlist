@@ -38,7 +38,7 @@ try{
  const built=await step('build web + standalone',run('npm',['run','build:web']))&await step('build community worker',run('npm',['run','build:community']));
  if(!built)throw Error('Build failed; browser suites skipped.');
  serve('server.js',ports.map);serve('scripts/preview-web.mjs',ports.phone);
- serve('scripts/community-local.mjs',ports.community,{MODERATOR_IDS:'chatgpt:local-mod'});serve('scripts/community-local.mjs',ports.play);
+ serve('scripts/community-local.mjs',ports.community,{MODERATOR_IDS:'local:mod'});serve('scripts/community-local.mjs',ports.play);
  await Promise.all([ready(map),ready(phone),ready(community),ready(playOrigin+'/play/')]);
  for(const [name,env] of suites)await step(name,run(process.execPath,['tests/'+name+'.cjs'],env));
 }catch(error){console.error(error.message);}

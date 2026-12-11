@@ -1,6 +1,6 @@
 // The Cloudflare build, run in Cloudflare's own runtime (wrangler dev / workerd) with a fresh local D1 and R2:
 // one origin serves the map, shared games, Groups & chat, the API and the legal pages; D1 migrations apply;
-// ChatGPT identity headers are ignored; and the map's menu and Games tab stay on this site.
+// forged identity headers are ignored; and the map's menu and Games tab stay on this site.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const {spawn,spawnSync}=require('node:child_process');
@@ -26,10 +26,10 @@ const env={...process.env,SITE_URL:base,WRANGLER_SEND_METRICS:'false',CI:'1'};
   assert.equal((await status('/legal/privacy/'))[0],200);assert.equal((await status('/data/us/index.json'))[0],200);assert.equal((await status('/api/public/courts'))[0],200);
   assert.equal((await status('/.well-known/assetlinks.json'))[0],fs.existsSync(path.join(root,'android','assetlinks.json'))?200:404);
 
-  // Forged ChatGPT identity is ignored.
+  // Forged identity headers are ignored.
   const forged={'oai-authenticated-user-id':'attacker','oai-authenticated-user-email':'attacker@example.test','Content-Type':'application/json',Origin:base.slice(0,-1)};
   const me=await (await fetch(base+'api/community/me',{headers:forged})).json();
-  assert.equal(me.signedIn,false);assert.deepEqual(me.auth,{email:false,chatgpt:false});assert.equal(me.signIn,null);
+  assert.equal(me.signedIn,false);assert.deepEqual(me.auth,{email:false});
   assert.equal((await fetch(base+'api/community/profile',{method:'POST',headers:forged,body:JSON.stringify({name:'Mallory',acceptTerms:true})})).status,401);
 
   // The map, its menu and the Games tab stay on this origin.
@@ -47,6 +47,6 @@ const env={...process.env,SITE_URL:base,WRANGLER_SEND_METRICS:'false',CI:'1'};
   await p.goto(base+'community/');await p.getByText('Sign-in is being set up.',{exact:false}).waitFor();assert.equal(await p.getByRole('link',{name:/ChatGPT/}).count(),0);
   await p.goto(base+'play/?action=game');await p.getByRole('heading',{name:'Sign in to continue'}).waitFor();assert.equal(await p.getByRole('link',{name:/ChatGPT/}).count(),0);
   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
-  console.log('PASS: Cloudflare build in workerd: one-origin routes (map, /play/, /community/, API, legal, court directory), D1 migrations, forged ChatGPT headers ignored, email-only sign-in screens, and the map menu and Games tab stay on the site.');
+  console.log('PASS: Cloudflare build in workerd: one-origin routes (map, /play/, /community/, API, legal, court directory), D1 migrations, forged identity headers ignored, email-only sign-in screens, and the map menu and Games tab stay on the site.');
  }finally{await browser.close();dev?.kill();fs.rmSync(persist,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});
