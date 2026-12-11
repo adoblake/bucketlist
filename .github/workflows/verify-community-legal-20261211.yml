@@ -43,16 +43,17 @@ jobs:
             return result;
           }
           try{
-            for(const key of ['privacy','terms','delete-account']){
-              const page=await context.newPage(),url=new URL('/legal/'+key,COMMUNITY_APP_URL).href;
+            for(const site of ['community','map'])for(const key of ['privacy','terms','delete-account']){
+              const page=await context.newPage(),url=site==='community'?new URL('/legal/'+key,COMMUNITY_APP_URL).href:new URL('legal/'+key+'/',PUBLIC_APP_URL).href;
+              const resultKey=site+'-'+key;
               try{
                 const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
-                const result=await inspect(page,response,key,url);report.pages.push(result);
-                if(!result.pass)failures.push(key+' did not return a visible support-email page');
-              }catch(e){report.pages.push({key,url,pass:false,error:e.message});failures.push(key+': '+e.message);}
+                const result=await inspect(page,response,resultKey,url);report.pages.push(result);
+                if(!result.pass)failures.push(resultKey+' did not return a visible support-email page');
+              }catch(e){report.pages.push({key:resultKey,url,pass:false,error:e.message});failures.push(resultKey+': '+e.message);}
               finally{await page.close();}
             }
-            const page=await context.newPage(),target=new URL('/legal/privacy',COMMUNITY_APP_URL).href;
+            const page=await context.newPage(),target=new URL('legal/privacy/',PUBLIC_APP_URL).href;
             let lastNavigation=null;
             page.on('response',response=>{if(response.request().isNavigationRequest()&&response.frame()===page.mainFrame())lastNavigation=response;});
             try{
