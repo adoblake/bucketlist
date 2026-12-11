@@ -20,7 +20,8 @@ async function owned(db,group,id){const m=await membership(db,group,id);if(m.rol
 async function communityApi(request,env,ctx={waitUntil(){}},authOptions={}){
  const url=new URL(request.url),path=url.pathname.replace(/\/$/,''),method=request.method,db=env.DB;
  const emailAuth=createEmailAuth(request,env,authOptions),answer=(data,status)=>emailAuth.respond(jsonAnswer(data,status));
- const native=nativeIdentity(request);if(native)emailAuth.clearCookies();
+ // ChatGPT identity headers are trusted only where ChatGPT Sites sets them; other hosts pass {chatgpt:false}.
+ const chatgpt=authOptions.chatgpt!==false,native=chatgpt?nativeIdentity(request):null;if(native)emailAuth.clearCookies();
  const identity=async()=>native||await emailAuth.identity();
  try{
   if(method!=='GET'&&method!=='HEAD'){
@@ -30,11 +31,11 @@ async function communityApi(request,env,ctx={waitUntil(){}},authOptions={}){
   if(!db)throw new ApiError(503,'Groups are getting ready. Please try again shortly.');
   if(path==='/api/community/health'&&method==='GET'){await db.prepare('SELECT COUNT(*) AS ready FROM community_profiles').first();return answer({ready:true});}
   if(path==='/api/community/me'&&method==='GET'){
-   const user=await identity(),p=user?await profile(db,user.id):null;return answer({signedIn:!!user,user:user?{id:user.id,method:user.method,profile:profileDTO(p),termsAccepted:termsAccepted(p),suspended:!!p?.suspended_at,moderator:isModerator(env,user)}:null,terms:{version:TERMS_VERSION},reportReasons:REPORT_REASONS,legal:LEGAL,auth:{email:emailAuth.available},signIn:'/signin-with-chatgpt?return_to=%2Fcommunity%2F',signOut:user?.method==='email'?null:'/signout-with-chatgpt?return_to=%2Fcommunity%2F'});
+   const user=await identity(),p=user?await profile(db,user.id):null;return answer({signedIn:!!user,user:user?{id:user.id,method:user.method,profile:profileDTO(p),termsAccepted:termsAccepted(p),suspended:!!p?.suspended_at,moderator:isModerator(env,user)}:null,terms:{version:TERMS_VERSION},reportReasons:REPORT_REASONS,legal:LEGAL,auth:{email:emailAuth.available,chatgpt},signIn:chatgpt?'/signin-with-chatgpt?return_to=%2Fcommunity%2F':null,signOut:user?.method==='email'||!chatgpt?null:'/signout-with-chatgpt?return_to=%2Fcommunity%2F'});
   }
   if(path==='/api/community/auth/email/signout'&&method==='POST'){await emailAuth.signOut();return answer({ok:true});}
   if((path==='/api/community/auth/email/start'||path==='/api/community/auth/email/verify')&&method==='POST'){
-   if(!emailAuth.available)throw new ApiError(503,'Email sign-in is not available yet. Please use ChatGPT for now.');
+   if(!emailAuth.available)throw new ApiError(503,chatgpt?'Email sign-in is not available yet. Please use ChatGPT for now.':'Sign-in isn’t switched on yet. Please check back soon.');
    if(await identity())throw new ApiError(409,'You are already signed in. Sign out first to use another account.');
    const data=await bodyJson(request),email=normalizeEmail(data.email),emailKey=await sha256Text(email),ipKey=await sha256Text(request.headers.get('cf-connecting-ip')||'unknown');
    if(path.endsWith('/start')){
@@ -53,7 +54,7 @@ async function communityApi(request,env,ctx={waitUntil(){}},authOptions={}){
   if(path==='/api/community/account'&&method==='DELETE'){
    await rate(db,user.id,'account-delete',5,3600);const data=await bodyJson(request);if(data.confirm!=='DELETE')throw new ApiError(400,'Type DELETE to confirm.');
    const result=await deleteAccount(db,env,ctx,user.id);if(user.method==='email')await emailAuth.signOut();
-   return answer({...result,signOut:user.method==='email'?null:'/signout-with-chatgpt?return_to=%2Fcommunity%2F'});
+   return answer({...result,signOut:user.method==='email'||!chatgpt?null:'/signout-with-chatgpt?return_to=%2Fcommunity%2F'});
   }
   if(path==='/api/community/terms'&&method==='POST'){const data=await bodyJson(request);if(data.accept!==true||data.version!==TERMS_VERSION)throw new ApiError(400,'Please accept the current community rules.');await mustProfile(db,user.id);await db.prepare('UPDATE community_profiles SET terms_version=?,terms_accepted_at=? WHERE id=?').bind(TERMS_VERSION,Date.now(),user.id).run();return answer({ok:true});}
   const me=await mustProfile(db,user.id);writeGate(path,method,me);

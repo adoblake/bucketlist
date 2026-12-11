@@ -1,3 +1,4 @@
+import {SUPPORT_EMAIL} from '../public/site-config.js';
 export class PushError extends Error{}
 const encoder=new TextEncoder();
 const bytes=value=>typeof value==='string'?encoder.encode(value):value;
@@ -35,7 +36,7 @@ export async function encryptPush(subscription,payload){
  return concat(salt,size,new Uint8Array([65]),publicKey,cipher);
 }
 export async function pushRequest(subscription,keys,payload,fetcher=fetch){
- const header=b64url(encoder.encode(JSON.stringify({typ:'JWT',alg:'ES256'}))),claims=b64url(encoder.encode(JSON.stringify({aud:new URL(subscription.endpoint).origin,exp:Math.floor(Date.now()/1000)+3600*6,sub:'https://adoblake.github.io/bucketlist/'})));
+ const header=b64url(encoder.encode(JSON.stringify({typ:'JWT',alg:'ES256'}))),claims=b64url(encoder.encode(JSON.stringify({aud:new URL(subscription.endpoint).origin,exp:Math.floor(Date.now()/1000)+3600*6,sub:'mailto:'+SUPPORT_EMAIL})));
  const text=header+'.'+claims,key=await crypto.subtle.importKey('jwk',keys.privateKey,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
  const signature=b64url(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,encoder.encode(text))));
  return fetcher(subscription.endpoint,{method:'POST',redirect:'error',headers:{Authorization:`vapid t=${text}.${signature}, k=${keys.publicKey}`,'Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream',TTL:'3600',Urgency:'normal'},body:await encryptPush(subscription,payload)});

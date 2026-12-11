@@ -30,6 +30,8 @@ A TWA proves it owns its website through the file `https://<domain>/.well-known/
 - GitHub Pages can't do this from the `/bucketlist/` sub-path. It would need a separate `adoblake.github.io` repository.
 - On the `chatgpt.site` host, it's unknown whether that path can be served. Any origin that isn't verified opens with a visible browser address bar inside the app, which looks broken and reviewers notice it.
 
+**Status:** the Cloudflare build is ready. It serves the map, `/play/`, `/community/`, the API and `/.well-known/assetlinks.json` from one origin, deployed by the **Deploy to Cloudflare** workflow. Follow [cloudflare.md](cloudflare.md) to connect your account. It works on a free `workers.dev` address right away; attach your own domain later with `CF_CUSTOM_DOMAIN`.
+
 **Recommendation:** buy a domain (about $10–20 per year) and serve the map, `/play/` and `/community/` from that one origin. The community Worker already serves `/play/` and `/community/`, so it can also serve the map's static files and `/.well-known/assetlinks.json`.
 
 There's a second reason to move the backend: it currently runs on OpenAI's ChatGPT Sites platform and depends on that platform's identity headers (`oai-authenticated-user-id`). Migrating it to Cloudflare Workers + D1 + R2 is the natural fit, because the code is already written against those APIs (`DB`, `BUCKET` bindings). It also puts the app's data and uptime under your own account.

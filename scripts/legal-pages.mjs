@@ -3,7 +3,8 @@
 // files so the app's menu links work even when the Worker is behind.
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {PUBLIC_APP_URL,SUPPORT_EMAIL} from '../public/site-config.js';
+import {SUPPORT_EMAIL} from '../public/site-config.js';
+import {siteUrls} from './site-urls.mjs';
 import {TERMS_VERSION} from '../worker/safety.js';
 
 const root=new URL('../',import.meta.url);
@@ -14,6 +15,7 @@ export const LEGAL_SLUGS=[['privacy','Privacy policy'],['terms','Community rules
 
 // fontUrl: where the Inter font lives; icon: favicon URL; link: rewrites the pages' own root-relative links.
 export async function renderLegalPages({fontUrl,icon,link=href=>href}){
+ const {PUBLIC_APP_URL}=siteUrls();
  if(!SUPPORT_EMAIL)console.warn('WARNING: SUPPORT_EMAIL in public/site-config.js is empty. Set it before publishing the legal pages or submitting to Google Play.');
  const contact=SUPPORT_EMAIL?`<a href="mailto:${escapeHtml(SUPPORT_EMAIL)}">${escapeHtml(SUPPORT_EMAIL)}</a>`:'<strong>[support email not yet configured]</strong>';
  const effective=new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(TERMS_VERSION+'T00:00:00Z'));

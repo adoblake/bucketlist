@@ -1,14 +1,15 @@
 import { APP_RELEASE } from '../public/app-updates.js';
-import { PUBLIC_APP_URL, COMMUNITY_APP_URL } from '../public/site-config.js';
+import { siteUrls } from './site-urls.mjs';
+const { PUBLIC_APP_URL, COMMUNITY_APP_URL } = siteUrls();
 import {renderLegalPages,LEGAL_SLUGS} from './legal-pages.mjs';
 import {readFile,writeFile,mkdir,copyFile,rm,cp} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import QRCode from 'qrcode';
 import {transform} from 'esbuild';
-const root=new URL('../',import.meta.url),out=new URL('web-dist/',root);
+const root=new URL('../',import.meta.url),build=process.env.BUILD_OUT?new URL(process.env.BUILD_OUT.replace(/\/?$/,'/'),root):root,out=new URL('web-dist/',build);
 await rm(out,{recursive:true,force:true});await mkdir(new URL('icons/',out),{recursive:true});
-let html=await readFile(new URL('BucketList.html',root),'utf8');
+let html=await readFile(new URL('BucketList.html',build),'utf8');
 for(const name of ['bucketlist.svg','icon-180.png','icon-192.png','icon-512.png'])await copyFile(new URL('public/icons/'+name,root),new URL('icons/'+name,out));
 html=html.replace(/<link rel="apple-touch-icon"[^>]*>/,'<link rel="apple-touch-icon" href="./icons/icon-180.png">');
 html=html.replaceAll('href="/icons/','href="./icons/').replace('<head>','<head><link rel="manifest" href="./manifest.webmanifest">');
