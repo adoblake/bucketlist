@@ -1,17 +1,20 @@
 name: Check live legal pages
 # Read-only check of the published legal pages and the map menu's Privacy policy link, on an emulated iPhone.
-# Runs after each site deploy and on demand. It checks the pages people actually reach from the map
+# Runs after each site deploy, on demand, and on pull requests that change this check. It checks the pages people actually reach from the map
 # (PUBLIC_APP_URL in public/site-config.js); the Cloudflare deploy checks its own copies after deploying.
 on:
   workflow_run:
     workflows: [Deploy site]
     types: [completed]
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/check-legal-pages.yml
 permissions:
   contents: read
 jobs:
   live-mobile:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
