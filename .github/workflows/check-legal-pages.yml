@@ -71,20 +71,28 @@ jobs:
               const response=await page.goto(PUBLIC_APP_URL,{waitUntil:'domcontentloaded',timeout:45000});
               if(response?.status()!==200)throw Error('The map app returned HTTP '+response?.status());
               await page.locator('#menu-toggle').waitFor({state:'visible',timeout:20000});
-              await page.waitForTimeout(1800);
-              for(const selector of ['#app-update-dismiss','#dismiss-location-updates','#close-dialog']){
-                const control=page.locator(selector);
-                if(await control.isVisible().catch(()=>false))await control.click();
+              // First-visit notices can appear a few seconds in. Close them until the page has been quiet for 1.5 s.
+              for(let quiet=0,tries=0;quiet<3&&tries<40;tries++){
+                let closed=false;
+                for(const selector of ['#app-update-dismiss','#dismiss-location-updates','#close-dialog']){
+                  const control=page.locator(selector);
+                  if(await control.isVisible().catch(()=>false)){await control.click({timeout:5000}).catch(()=>{});closed=true;}
+                }
+                quiet=closed?0:quiet+1;await page.waitForTimeout(500);
               }
-              await page.locator('#menu-toggle').click();
+              await page.locator('#menu-toggle').click({timeout:15000});
               const privacy=page.locator('#app-menu').getByRole('button',{name:'Privacy policy',exact:true});
               await privacy.waitFor({state:'visible',timeout:10000});
               await page.screenshot({path:dir+'/map-menu.png',fullPage:true});
-              await Promise.all([page.waitForURL(target,{waitUntil:'domcontentloaded',timeout:30000}),privacy.click()]);
+              // Tap first, separately, so a blocked tap reports what was covering the button.
+              let tapError=null;
+              await privacy.click({timeout:15000}).catch(e=>{tapError=e.message.split('\n').filter(line=>/intercepts|not visible|not stable|detached|outside/.test(line)).slice(0,4).join(' | ')||e.message.split('\n')[0];});
+              if(tapError)throw Error('Could not tap Privacy policy: '+tapError);
+              await page.waitForURL(target,{waitUntil:'domcontentloaded',timeout:30000});
               const result=await inspect(page,lastNavigation,'map-menu-privacy',target);
               report.mapMenu={...result,startedAt:PUBLIC_APP_URL,correctDestination:page.url()===target};
               if(!report.mapMenu.pass||!report.mapMenu.correctDestination)failures.push('Privacy policy in the map menu did not open a working support-email page');
-            }catch(e){report.mapMenu={startedAt:PUBLIC_APP_URL,target,pass:false,error:e.message,finalUrl:page.url(),status:lastNavigation?.status()??null};failures.push('Map menu: '+e.message);await page.screenshot({path:dir+'/map-menu-error.png',fullPage:true}).catch(()=>{});}
+            }catch(e){const openDialogs=await page.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id||d.className)).catch(()=>null),menuOpen=await page.locator('#app-menu').isVisible().catch(()=>null);report.mapMenu={startedAt:PUBLIC_APP_URL,target,pass:false,error:e.message,finalUrl:page.url(),status:lastNavigation?.status()??null,openDialogs,menuOpen};failures.push('Map menu: '+e.message);await page.screenshot({path:dir+'/map-menu-error.png',fullPage:true}).catch(()=>{});}
             finally{await page.close();}
           }finally{
             await context.close();await browser.close();
