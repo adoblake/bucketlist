@@ -1,8 +1,6 @@
 // Nationwide court directory built from OpenStreetMap (© OpenStreetMap contributors, ODbL).
 // scripts/build-us-courts.mjs turns raw OSM elements into compact location records with buildLocations();
 // the app loads the half-degree tiles around the map with loadDirectoryCourts().
-// The directory is basketball-only; other sports' builds rely on the live lookup.
-import { SPORT } from './sport.js';
 export const TILE_SIZE=0.5;
 export function tileKey(lat,lng){const f=v=>(Math.floor(v/TILE_SIZE+1e-9)*TILE_SIZE).toFixed(1);return f(lat)+'_'+f(lng);}
 
@@ -80,7 +78,7 @@ const tileCache=new Map();let indexRequest=null;
 // Courts for the visible map area from the bundled nationwide directory: {courts, covered, checkedAt}.
 // covered is false where no tiles are published (for example outside the US), so callers can fall back to live lookups.
 export async function loadDirectoryCourts(bounds,{base,signal,fetcher=fetch}={}){
- const none={courts:[],covered:false,checkedAt:null};if(!SPORT.directory||!bounds||![bounds.south,bounds.west,bounds.north,bounds.east].every(Number.isFinite))return none;
+ const none={courts:[],covered:false,checkedAt:null};if(!bounds||![bounds.south,bounds.west,bounds.north,bounds.east].every(Number.isFinite))return none;
  const root=new URL('data/us/',base||location.href);
  indexRequest??=fetcher(new URL('index.json',root),{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
  const index=await indexRequest;if(!index?.tiles){indexRequest=null;return none;}

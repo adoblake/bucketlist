@@ -1,7 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {courtPhotoBounds,courtImageryUrl,groundPhotoForCourt,fetchCourtAerial,parseImageryDate,fetchCourtImageryDate} from '../public/court-photos.js';
-import {SPORT} from '../public/sport.js';
 const pierce={id:'pierce',name:'Pierce Park',city:'Phoenix',lat:33.47028247951755,lng:-111.98406982543241};
 test('aerial bounds are centered on the specific court and wider views preserve that center',()=>{
  const b=courtPhotoBounds(pierce),wide=courtPhotoBounds(pierce,360);assert.ok(Math.abs((b[0]+b[2])/2-pierce.lng)<1e-7);assert.ok(Math.abs((b[1]+b[3])/2-pierce.lat)<1e-7);assert.ok(wide[2]-wide[0]>b[2]-b[0]);
@@ -9,9 +8,7 @@ test('aerial bounds are centered on the specific court and wider views preserve 
  const u=new URL(courtImageryUrl(pierce));assert.equal(u.searchParams.get('bboxSR'),'4326');assert.equal(u.searchParams.get('size'),'600,400');
 });
 test('curated ground photos match both park name and city',()=>{
- const encanto=groundPhotoForCourt({name:'Encanto Park',city:'Phoenix'});
- // The curated photo shows basketball courts, so other sports never use it.
- if(SPORT.id==='basketball')assert.equal(encanto.publishedAt,'2021-12-15');else assert.equal(encanto,null);assert.equal(groundPhotoForCourt({name:'Encanto Park',city:'Tucson'}),null);assert.equal(groundPhotoForCourt(pierce),null);
+ assert.equal(groundPhotoForCourt({name:'Encanto Park',city:'Phoenix'}).publishedAt,'2021-12-15');assert.equal(groundPhotoForCourt({name:'Encanto Park',city:'Tucson'}),null);assert.equal(groundPhotoForCourt(pierce),null);
 });
 test('aerial photos use a validated source response rather than a generic image',async()=>{
  const photo=await fetchCourtAerial(pierce,180,{force:true,fetcher:async url=>{assert.match(decodeURIComponent(url),/-111.98/);return {ok:true,json:async()=>({href:'https://services.arcgisonline.com/arcgis/rest/directories/arcgisoutput/World_Imagery_MapServer/test-pierce.jpg'})};}});
