@@ -981,10 +981,16 @@ const PIN_MARKUP = logoMarkup(SPORT.colors);
 // their logo color (buttons keep dark text, which reads on every logo color).
 function accentCss(){
  const c=SPORT.colors;if(!c.accentLight)return '';
- return `:root{--orange:${c.pin};--reference-orange:${c.pin}}:root[data-theme=light]{--orange:${c.accentLight}}`+
-  `.primary,[data-theme=light] .court-popup .primary,.location-updates #dismiss-location-updates{background:${c.pin};border-color:${c.pin};color:#1b130d}`+
+ // Fills (buttons, badges) use the pin color with dark text in both themes;
+ // accent text and focus rings use the pin color in dark mode, accentLight in light.
+ return `:root{--orange:${c.pin};--reference-orange:${c.pin};--plan-link:${c.pin};--focus:${c.pin};--action:${c.pin};--action-text:#151515}`+
+  `:root[data-theme=light]{--orange:${c.accentLight};--plan-link:${c.accentLight};--focus:${c.accentLight};--action:${c.pin};--action-text:#151515}`+
+  `.primary,.map-mode .map-start,[data-theme=light] .primary,[data-theme=light] .map-mode .map-start,[data-theme=light] .court-popup .primary,[data-theme=light] .plan-open-game,.location-updates #dismiss-location-updates{background:var(--action);border-color:var(--action);color:var(--action-text)}`+
+  `.primary:hover,.map-mode .map-start:hover{background:var(--action)}`+
   `#updates-badge,#showcase-badge,.welcome-dots .active,.live-dot{background:${c.pin};color:#111}`+
-  `.welcome-features li{border-left-color:${c.pin}}.popup-title>span{color:var(--orange)}`;
+  `.welcome-features li{border-left-color:${c.pin}}`+
+  `.popup-title>span,.text-button,.map-caption>a,.bottom-nav button[aria-current],[data-theme=light] .bottom-nav button[aria-current]{color:var(--plan-link)}`+
+  `button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline-color:var(--focus)}`;
 }
 const STAT_KEYS = SPORT.stats.map(s=>s.key);
 // "sport=basketball;tennis" counts for both sports, so match one list item.
