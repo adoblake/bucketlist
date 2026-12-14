@@ -8,7 +8,9 @@ const SPORT_ID = 'soccer';
 const PROFILES = {
  basketball:{
   id:'basketball',name:'Basketball',osmTag:'basketball',
-  // Logo colors: the pin, its outline, the ball's fill and its lines.
+  // Logo colors: the pin, its outline, the ball's fill and its lines. Other
+  // sports also tint the app's accent: the pin color for buttons and dark mode,
+  // accentLight for accent text in light mode (both at least 4.5:1 contrast).
   colors:{pin:'#f15a29',outline:'#231f20',ball:'none',lines:'#231f20'},
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'run',
@@ -22,8 +24,10 @@ const PROFILES = {
  },
  pickleball:{
   id:'pickleball',name:'Pickleball',osmTag:'pickleball',
-  // Logo colors: the pin, its outline, the ball's fill and its lines.
-  colors:{pin:'#d7df23',outline:'#231f20',ball:'none',lines:'#ffffff'},
+  // Logo colors: the pin, its outline, the ball's fill and its lines. Other
+  // sports also tint the app's accent: the pin color for buttons and dark mode,
+  // accentLight for accent text in light mode (both at least 4.5:1 contrast).
+  colors:{pin:'#d7df23',outline:'#231f20',ball:'none',lines:'#ffffff',accentLight:'#5f6600'},
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'open play',
   adaptive:'Adaptive pickleball',
@@ -35,8 +39,10 @@ const PROFILES = {
  },
  tennis:{
   id:'tennis',name:'Tennis',osmTag:'tennis',
-  // Logo colors: the pin, its outline, the ball's fill and its lines.
-  colors:{pin:'#d7df23',outline:'#231f20',ball:'none',lines:'#ffffff'},
+  // Logo colors: the pin, its outline, the ball's fill and its lines. Other
+  // sports also tint the app's accent: the pin color for buttons and dark mode,
+  // accentLight for accent text in light mode (both at least 4.5:1 contrast).
+  colors:{pin:'#d7df23',outline:'#231f20',ball:'none',lines:'#ffffff',accentLight:'#5f6600'},
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'hit',
   adaptive:'Adaptive tennis',
@@ -48,8 +54,10 @@ const PROFILES = {
  },
  soccer:{
   id:'soccer',name:'Soccer',osmTag:'soccer',
-  // Logo colors: the pin, its outline, the ball's fill and its lines.
-  colors:{pin:'#27aae1',outline:'#231f20',ball:'#ffffff',lines:'#231f20'},
+  // Logo colors: the pin, its outline, the ball's fill and its lines. Other
+  // sports also tint the app's accent: the pin color for buttons and dark mode,
+  // accentLight for accent text in light mode (both at least 4.5:1 contrast).
+  colors:{pin:'#27aae1',outline:'#231f20',ball:'#ffffff',lines:'#231f20',accentLight:'#086690'},
   place:'field',places:'fields',Place:'Field',Places:'Fields',
   game:'pickup game',
   adaptive:'Adaptive soccer',
@@ -71,6 +79,15 @@ export function logoMarkup(c){
   `<g fill="none" stroke="${c.lines}" stroke-width="50" stroke-linejoin="round"><circle cx="539.983" cy="361.836" r="195" fill="${c.ball}"/><polyline points="731.593,361.836 539.983,361.836 348.373,361.836"/><path d="M384.294 244.415C421.034 272.955 447.284 314.345 456.314 361.835"/><path d="M623.644 361.835C632.664 314.335 658.934 272.945 695.674 244.415"/><line x1="539.984" y1="361.835" x2="539.984" y2="166.835"/><path d="M695.674 479.256C658.934 450.716 632.684 409.326 623.654 361.836"/><path d="M456.324 361.836C447.304 409.336 421.034 450.726 384.294 479.256"/><line x1="539.984" y1="361.836" x2="539.984" y2="556.836"/></g>`;
 }
 export const PIN_MARKUP = logoMarkup(SPORT.colors);
+// Basketball keeps the app's orange accent as styled; other sports swap it for
+// their logo color (buttons keep dark text, which reads on every logo color).
+export function accentCss(){
+ const c=SPORT.colors;if(!c.accentLight)return '';
+ return `:root{--orange:${c.pin};--reference-orange:${c.pin}}:root[data-theme=light]{--orange:${c.accentLight}}`+
+  `.primary,[data-theme=light] .court-popup .primary,.location-updates #dismiss-location-updates{background:${c.pin};border-color:${c.pin};color:#1b130d}`+
+  `#updates-badge,#showcase-badge,.welcome-dots .active,.live-dot{background:${c.pin};color:#111}`+
+  `.welcome-features li{border-left-color:${c.pin}}.popup-title>span{color:var(--orange)}`;
+}
 export const STAT_KEYS = SPORT.stats.map(s=>s.key);
 // "sport=basketball;tennis" counts for both sports, so match one list item.
 export const SPORT_TAG_RE = new RegExp(`(^|;)\\s*${SPORT.osmTag}\\s*(;|$)`);
