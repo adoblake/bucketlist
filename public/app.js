@@ -12,7 +12,8 @@ import { discoverCourtsInBounds, searchPlace, describeArea } from './directory.j
 import { loadDirectoryCourts } from './us-courts.js';
 import { AUDIENCE_FILTERS, AUDIENCE_NOUNS, audienceLabel, gameAudience, matchesAudience } from './game-audience.js';
 import { createShowcase } from './demo.js';
-import { SPORT, STAT_KEYS, sportKey } from './sport.js';
+import { SPORT, STAT_KEYS, sportKey, PIN_MARKUP } from './sport.js';
+document.documentElement.style.setProperty('--pin',SPORT.colors.pin);
 import { teamCapacity, canJoinTeam, visiblePlayer, statSummary, validStatEntry, availableGames } from './domain.js';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -196,7 +197,7 @@ function renderDiscover(fit=false){
  renderMap(courtById(selectedCourt),fit);$('#area-title').textContent='Fields in this map area';$('#court-count').textContent=available.length+(discoveryMode==='parks'?(available.length===1?' park':' parks'):' with spots');
  $('#court-list').innerHTML=found.length?found.map(c=>{const open=c.shared?Number(c.gameCount||0):eligibleGames(c.id).length;return `<article class="court-card ${c.id===selectedCourt?'selected':''}"><h3>${esc(c.name)}</h3><p class="location">${esc(c.address)}${coordinates?' · '+distance(c).toFixed(1)+' mi':''}</p><div class="chips"><span class="chip">${c.shared?open+' shared game'+(open===1?'':'s'):open?open+' matching sample game'+(open===1?'':'s')+' with open spots':'No matching scheduled spots'}</span><span class="chip">${c.shared?'Added by a player · '+Number(c.confirmations||0)+' confirmations':c.source==='City of Phoenix'?'City of Phoenix · soccer listed':c.directory?({park:'Park fields',school:'School grounds · access not confirmed',centre:'Rec or sports centre',court:'Mapped field'}[c.kind]||'Mapped field')+' · OpenStreetMap':c.source?'OSM soccer listing':'Demo venue · unverified'}</span></div><button class="${open?'primary':'secondary'} full" data-map="${c.id}">${open?'Choose park · games available':'Choose park · start a game'}</button></article>`;}).join(''):'<div class="empty"><h3>No matching fields in this map area.</h3><p>Move the map, zoom out, or search a city or address. Live directory coverage may be incomplete.</p><button class="secondary" data-retry-courts>Retry nearby fields</button><button class="secondary" data-reset>'+(coordinates?'Back to my location':'Explore Phoenix')+'</button></div>';updateAreaStatus();
 }
-function pinLogo(){return `<svg viewBox="0 0 100 150" aria-hidden="true"><path d="M50 6C24 6 8 25 8 48c0 21 25 73 34 90 4 8 12 8 16 0 9-17 34-69 34-90C92 25 76 6 50 6Z" fill="#f45422" stroke="#242321" stroke-width="7"/>${SPORT.pinGlyph}</svg>`;}
+function pinLogo(){return `<svg viewBox="0 0 100 150" aria-hidden="true">${PIN_MARKUP}</svg>`;}
 function brandLockup({compact=false,heading=false,tagline=false}={}){
  const wrapper=compact?'span':'div',wordmark=heading?'h2':'span';
  return `<${wrapper} class="brand-lockup ${compact?'brand-lockup--compact':'brand-lockup--stacked'}"><span class="brand-mark">${pinLogo()}</span><${wordmark} class="brand-wordmark">Bucketlist</${wordmark}>${tagline?'<span class="brand-tagline">Let’s Play.</span>':''}</${wrapper}>`;
