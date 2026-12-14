@@ -23,8 +23,8 @@ test('public profile excludes private fields and honors independent stats consen
 test('stat input rejects future/impossible dates, fractional and negative values',()=>{
  const [a,b,c]=STAT_KEYS,entry={date:'2026-10-22',[a]:12,[b]:5,[c]:3};assert.equal(validStatEntry(entry,'2026-10-23'),true);
  for(const change of [{date:'2026-10-24'},{date:'2026-02-30'},{[a]:-1},{[b]:2.5},{[c]:201}])assert.equal(validStatEntry({...entry,...change},'2026-10-23'),false);
- assert.deepEqual(statSummary([entry,{...entry,points:8}]),{count:2,points:'10.0',rebounds:'5.0',assists:'3.0'});
- assert.equal(statSummary([]).points,'0.0');
+ assert.deepEqual(statSummary([entry,{...entry,[a]:8}]),{count:2,[a]:'10.0',[b]:'5.0',[c]:'3.0'});
+ assert.equal(statSummary([])[a],'0.0');
 });
 
 test('available court pins exclude full, past, cancelled, wrong-area, wrong-day, and incompatible games',()=>{
