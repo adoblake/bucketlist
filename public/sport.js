@@ -56,7 +56,7 @@ const PROFILES = {
   capacity:{min:4,max:22,value:14},
   stats:[{key:'goals',label:'Goals',short:'G',tile:'GOALS / SESSION'},{key:'assists',label:'Assists',short:'A',tile:'ASSISTS / SESSION'},{key:'saves',label:'Saves',short:'SV',tile:'SAVES / SESSION'}],
   headline:{key:'goals',unit:'GPG',label:'Goals per session',word:'goals'},
-  demoStat:i=>({goals:(i%4===0?2:i%3===0?0:1)+(i>15?1:0),assists:i%3,saves:i%5===0?2:0}),
+  demoStat:i=>({goals:(i%3===0?0:1)+(i>15?1:0),assists:i%3,saves:i%5===0?2:0}),
   directory:false
  }
 };

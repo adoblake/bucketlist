@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {buildLocations,directoryCourt,tileKey,loadDirectoryCourts} from '../public/us-courts.js';
+import {SPORT} from '../public/sport.js';
 
 const park={type:'way',id:10,tags:{leisure:'park',name:'Piedmont Park','addr:street':'Piedmont Ave NE','addr:housenumber':'400','addr:city':'Atlanta',website:'https://piedmontpark.org'},bounds:{minlat:33.780,minlon:-84.380,maxlat:33.790,maxlon:-84.370}};
 const school={type:'way',id:11,tags:{amenity:'school',name:'Grady High School'},bounds:{minlat:33.7800,minlon:-84.3760,maxlat:33.7830,maxlon:-84.3740}};
@@ -32,6 +33,8 @@ test('the app loads only the published tiles that cover the visible map',async()
  const requested=[];const files={'index.json':{tiles:{'33.5_-84.5':1,'40.5_-74.0':1}},'33.5_-84.5.json':[{i:'ga-pw10',n:'Piedmont Park',la:33.785,lo:-84.375,ct:1,o:'w1'}]};
  const fetcher=async url=>{const name=String(url).split('/data/us/')[1];requested.push(name);return files[name]?{ok:true,json:async()=>files[name]}:{ok:false};};
  const {courts,covered}=await loadDirectoryCourts({south:33.70,west:-84.45,north:33.82,east:-84.30},{base:'https://example.test/bucketlist/',fetcher});
+ // The nationwide directory lists basketball only; other sports never fetch it.
+ if(!SPORT.directory){assert.equal(covered,false);assert.equal(courts.length,0);assert.deepEqual(requested,[]);return;}
  assert.deepEqual(courts.map(c=>c.name),['Piedmont Park']);assert.equal(covered,true);assert.deepEqual(requested,['index.json','33.5_-84.5.json'],'no requests for tiles that do not exist');
  await loadDirectoryCourts({south:33.70,west:-84.45,north:33.82,east:-84.30},{base:'https://example.test/bucketlist/',fetcher});assert.equal(requested.length,2,'tiles are cached');
  await assert.rejects(loadDirectoryCourts({south:25,west:-100,north:45,east:-70},{base:'https://example.test/bucketlist/',fetcher}),/Zoom in/);assert.equal(requested.length,2,'no downloads for a zoomed-out view');
