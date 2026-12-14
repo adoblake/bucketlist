@@ -3,7 +3,7 @@
 // one, play styles, roster sizes, and which stats players log.
 // basketball is the shipped app. scripts/apply-sport.mjs switches a checkout to
 // another sport (this id plus the words players see).
-const SPORT_ID = 'basketball';
+const SPORT_ID = 'tennis';
 
 const PROFILES = {
  basketball:{

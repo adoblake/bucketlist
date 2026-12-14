@@ -6,7 +6,7 @@ export function normalizeParkDirectory(elements, city='') {
   if(!e||!['node','way','relation'].includes(e.type)||!Number.isSafeInteger(e.id))continue;
   const tags=e.tags||{},point=e.center||e;
   if(tags.leisure==='park'){
-   current={id:`osm-${e.type}-${e.id}`,name:String(tags.name||'Unnamed basketball park'),city:String(tags['addr:city']||city),address:[tags['addr:housenumber'],tags['addr:street'],tags['addr:city']||city].filter(Boolean).join(' ')||'Address not mapped',lat:point.lat,lng:point.lon,description:'OpenStreetMap lists basketball at this park. Access, opening hours, lighting, and court conditions need confirmation.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[]};
+   current={id:`osm-${e.type}-${e.id}`,name:String(tags.name||'Unnamed tennis park'),city:String(tags['addr:city']||city),address:[tags['addr:housenumber'],tags['addr:street'],tags['addr:city']||city].filter(Boolean).join(' ')||'Address not mapped',lat:point.lat,lng:point.lon,description:'OpenStreetMap lists tennis at this park. Access, opening hours, lighting, and court conditions need confirmation.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[]};
    if(found.has(current.id))current=found.get(current.id);
   }
   if(current&&SPORT_TAG_RE.test(tags.sport||'')){
@@ -79,7 +79,7 @@ export function areaCourtQuery({south,west,north,east}){
 export function normalizeAreaCourts(elements){
  const found=new Map();
  for(const e of elements){const t=e?.tags||{},p=e?.center||e;if(!e||!['node','way','relation'].includes(e.type)||!Number.isSafeInteger(e.id)||!SPORT_TAG_RE.test(t.sport||'')||t.access==='private'||!Number.isFinite(p?.lat)||!Number.isFinite(p?.lon)||Math.abs(p.lat)>85||Math.abs(p.lon)>180)continue;
- const id=`osm-${e.type}-${e.id}`;found.set(id,{id,name:String(t.name||'Basketball court'),city:String(t['addr:city']||''),address:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' ')||'Mapped basketball court · check the map for its location',lat:p.lat,lng:p.lon,description:'Basketball is tagged in OpenStreetMap. Confirm public access, hours, and conditions before you go.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[e.type+'-'+e.id]});
+ const id=`osm-${e.type}-${e.id}`;found.set(id,{id,name:String(t.name||'Tennis court'),city:String(t['addr:city']||''),address:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' ')||'Mapped tennis court · check the map for its location',lat:p.lat,lng:p.lon,description:'Tennis is tagged in OpenStreetMap. Confirm public access, hours, and conditions before you go.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[e.type+'-'+e.id]});
  }
  return [...found.values()];
 }
