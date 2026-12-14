@@ -4,6 +4,9 @@ const { AxeBuilder } = require('@axe-core/playwright');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const SPORT_ID=(/const SPORT_ID = '(\w+)'/.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','public','sport.js'),'utf8'))||[])[1]||'basketball';
+// Storage keys the app keeps per sport (see sportKey in public/sport.js).
+const key=k=>SPORT_ID==='basketball'?k:k.replace(/^bucketlist-/,'bucketlist-'+SPORT_ID+'-');
 const main = 'http://127.0.0.1:3160', shared = 'http://127.0.0.1:3170';
 const report = [], failures = [], children = [];
 fs.mkdirSync('accessibility-report', { recursive: true });
@@ -90,7 +93,7 @@ async function scan(page, name) {
     await page.locator('#location-updates summary').click();
     await page.locator('#pause-updates').click();
     assert.equal(await page.locator('#pause-updates').getAttribute('aria-pressed'),'true');
-    assert.equal(await page.evaluate(()=>localStorage.getItem('bucketlist-updates-paused')),'true');
+    assert.equal(await page.evaluate(k=>localStorage.getItem(k),key('bucketlist-updates-paused')),'true');
     await page.locator('#refresh-updates').click();
     assert.equal(await page.locator('#pause-updates').getAttribute('aria-pressed'),'true');
     await page.locator('#pause-updates').click();
