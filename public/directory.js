@@ -6,7 +6,7 @@ export function normalizeParkDirectory(elements, city='') {
   if(!e||!['node','way','relation'].includes(e.type)||!Number.isSafeInteger(e.id))continue;
   const tags=e.tags||{},point=e.center||e;
   if(tags.leisure==='park'){
-   current={id:`osm-${e.type}-${e.id}`,name:String(tags.name||'Unnamed basketball park'),city:String(tags['addr:city']||city),address:[tags['addr:housenumber'],tags['addr:street'],tags['addr:city']||city].filter(Boolean).join(' ')||'Address not mapped',lat:point.lat,lng:point.lon,description:'OpenStreetMap lists basketball at this park. Access, opening hours, lighting, and court conditions need confirmation.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[]};
+   current={id:`osm-${e.type}-${e.id}`,name:String(tags.name||'Unnamed soccer park'),city:String(tags['addr:city']||city),address:[tags['addr:housenumber'],tags['addr:street'],tags['addr:city']||city].filter(Boolean).join(' ')||'Address not mapped',lat:point.lat,lng:point.lon,description:'OpenStreetMap lists soccer at this park. Access, opening hours, lighting, and field conditions need confirmation.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[]};
    if(found.has(current.id))current=found.get(current.id);
   }
   if(current&&SPORT_TAG_RE.test(tags.sport||'')){
@@ -49,7 +49,7 @@ export async function searchPlace(query,near,signal,fetcher=fetch){
  const params=new URLSearchParams({format:'json',limit:'1',q:query});
  if(near&&[near.west,near.north,near.east,near.south].every(Number.isFinite))params.set('viewbox',[near.west,near.north,near.east,near.south].map(v=>v.toFixed(4)).join(','));
  const response=await fetcher('https://nominatim.openstreetmap.org/search?'+params,{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(10000)]):AbortSignal.timeout(10000)});
- if(!response.ok)throw Error('Place search is unavailable. Try a saved court name or use Near me.');
+ if(!response.ok)throw Error('Place search is unavailable. Try a saved field name or use Near me.');
  const places=await response.json(),place=Array.isArray(places)?places[0]:null,lat=Number(place?.lat),lng=Number(place?.lon);
  if(!place||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>85||Math.abs(lng)>180)throw Error('We couldn’t find that place. Try a city, address, or park name.');
  return {lat,lng,label:shortPlaceName(place.display_name)||query};
@@ -79,7 +79,7 @@ export function areaCourtQuery({south,west,north,east}){
 export function normalizeAreaCourts(elements){
  const found=new Map();
  for(const e of elements){const t=e?.tags||{},p=e?.center||e;if(!e||!['node','way','relation'].includes(e.type)||!Number.isSafeInteger(e.id)||!SPORT_TAG_RE.test(t.sport||'')||t.access==='private'||!Number.isFinite(p?.lat)||!Number.isFinite(p?.lon)||Math.abs(p.lat)>85||Math.abs(p.lon)>180)continue;
- const id=`osm-${e.type}-${e.id}`;found.set(id,{id,name:String(t.name||'Basketball court'),city:String(t['addr:city']||''),address:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' ')||'Mapped basketball court · check the map for its location',lat:p.lat,lng:p.lon,description:'Basketball is tagged in OpenStreetMap. Confirm public access, hours, and conditions before you go.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[e.type+'-'+e.id]});
+ const id=`osm-${e.type}-${e.id}`;found.set(id,{id,name:String(t.name||'Soccer field'),city:String(t['addr:city']||''),address:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' ')||'Mapped soccer field · check the map for its location',lat:p.lat,lng:p.lon,description:'Soccer is tagged in OpenStreetMap. Confirm public access, hours, and conditions before you go.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[e.type+'-'+e.id]});
  }
  return [...found.values()];
 }
@@ -87,7 +87,7 @@ export function normalizeAreaCourts(elements){
 export async function discoverCourtsInBounds(bounds,signal,fetcher=fetch){
  const query=areaCourtQuery(bounds);let lastError;
  for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
-  try{const response=await fetcher(endpoint+'?data='+encodeURIComponent(query),{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(20000)]):AbortSignal.timeout(20000)});if(!response.ok)throw Error('Court directory unavailable.');const result=await response.json();if(result.remark||!Array.isArray(result.elements))throw Error('Incomplete directory response.');return normalizeAreaCourts(result.elements).filter(c=>c.lat>=bounds.south&&c.lat<=bounds.north&&c.lng>=bounds.west&&c.lng<=bounds.east);}catch(error){if(signal?.aborted)throw error;lastError=error;}
+  try{const response=await fetcher(endpoint+'?data='+encodeURIComponent(query),{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(20000)]):AbortSignal.timeout(20000)});if(!response.ok)throw Error('Field directory unavailable.');const result=await response.json();if(result.remark||!Array.isArray(result.elements))throw Error('Incomplete directory response.');return normalizeAreaCourts(result.elements).filter(c=>c.lat>=bounds.south&&c.lat<=bounds.north&&c.lng>=bounds.west&&c.lng<=bounds.east);}catch(error){if(signal?.aborted)throw error;lastError=error;}
  }
- throw lastError||Error('Court directory unavailable.');
+ throw lastError||Error('Field directory unavailable.');
 }
