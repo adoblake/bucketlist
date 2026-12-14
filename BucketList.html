@@ -899,12 +899,15 @@ const SUPPORT_EMAIL = 'bucketliststatsapp@gmail.com';
 // One app, one sport per build. Everything sport-specific that the map app
 // needs lives here: the word for a place, the OpenStreetMap tag that finds
 // one, play styles, roster sizes, and which stats players log.
-// Change SPORT_ID to build another sport; basketball is the shipped app.
+// basketball is the shipped app. scripts/apply-sport.mjs switches a checkout to
+// another sport (this id plus the words players see).
 const SPORT_ID = 'basketball';
 
 const PROFILES = {
  basketball:{
-  id:'basketball',name:'Basketball',osmTag:'basketball',
+  id:'basketball',
+  // Drawn inside the map pin and the header logo.
+  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M25 47h50M50 22v50M32 28c13 11 13 27 0 39M68 28C55 39 55 55 68 67" fill="none" stroke="#242321" stroke-width="5"/>',name:'Basketball',osmTag:'basketball',
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'run',
   adaptive:'Adaptive basketball',
@@ -916,7 +919,9 @@ const PROFILES = {
   directory:true
  },
  pickleball:{
-  id:'pickleball',name:'Pickleball',osmTag:'pickleball',
+  id:'pickleball',
+  // Drawn inside the map pin and the header logo.
+  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><g fill="#242321"><circle cx="50" cy="35" r="4"/><circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/><circle cx="50" cy="59" r="4"/><circle cx="50" cy="47" r="3"/></g>',name:'Pickleball',osmTag:'pickleball',
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'open play',
   adaptive:'Adaptive pickleball',
@@ -927,7 +932,9 @@ const PROFILES = {
   directory:false
  },
  tennis:{
-  id:'tennis',name:'Tennis',osmTag:'tennis',
+  id:'tennis',
+  // Drawn inside the map pin and the header logo.
+  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M30 30c12 9 12 25 0 34M70 30c-12 9-12 25 0 34" fill="none" stroke="#242321" stroke-width="5"/>',name:'Tennis',osmTag:'tennis',
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'hit',
   adaptive:'Adaptive tennis',
@@ -938,7 +945,9 @@ const PROFILES = {
   directory:false
  },
  soccer:{
-  id:'soccer',name:'Soccer',osmTag:'soccer',
+  id:'soccer',
+  // Drawn inside the map pin and the header logo.
+  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M50 36l10 7-4 12H44l-4-12Z" fill="#242321"/><path d="M50 36V23M60 43l12-4M56 55l7 10M44 55l-7 10M40 43l-12-4" fill="none" stroke="#242321" stroke-width="4"/>',name:'Soccer',osmTag:'soccer',
   place:'field',places:'fields',Place:'Field',Places:'Fields',
   game:'pickup game',
   adaptive:'Adaptive soccer',
@@ -4704,7 +4713,7 @@ function renderDiscover(fit=false){
  renderMap(courtById(selectedCourt),fit);$('#area-title').textContent='Courts in this map area';$('#court-count').textContent=available.length+(discoveryMode==='parks'?(available.length===1?' park':' parks'):' with spots');
  $('#court-list').innerHTML=found.length?found.map(c=>{const open=c.shared?Number(c.gameCount||0):eligibleGames(c.id).length;return `<article class="court-card ${c.id===selectedCourt?'selected':''}"><h3>${esc(c.name)}</h3><p class="location">${esc(c.address)}${coordinates?' · '+distance(c).toFixed(1)+' mi':''}</p><div class="chips"><span class="chip">${c.shared?open+' shared game'+(open===1?'':'s'):open?open+' matching sample game'+(open===1?'':'s')+' with open spots':'No matching scheduled spots'}</span><span class="chip">${c.shared?'Added by a player · '+Number(c.confirmations||0)+' confirmations':c.source==='City of Phoenix'?'City of Phoenix · basketball listed':c.directory?({park:'Park courts',school:'School grounds · access not confirmed',centre:'Rec or sports centre',court:'Mapped court'}[c.kind]||'Mapped court')+' · OpenStreetMap':c.source?'OSM basketball listing':'Demo venue · unverified'}</span></div><button class="${open?'primary':'secondary'} full" data-map="${c.id}">${open?'Choose park · games available':'Choose park · start a game'}</button></article>`;}).join(''):'<div class="empty"><h3>No matching courts in this map area.</h3><p>Move the map, zoom out, or search a city or address. Live directory coverage may be incomplete.</p><button class="secondary" data-retry-courts>Retry nearby courts</button><button class="secondary" data-reset>'+(coordinates?'Back to my location':'Explore Phoenix')+'</button></div>';updateAreaStatus();
 }
-function pinLogo(){return `<svg viewBox="0 0 100 150" aria-hidden="true"><path d="M50 6C24 6 8 25 8 48c0 21 25 73 34 90 4 8 12 8 16 0 9-17 34-69 34-90C92 25 76 6 50 6Z" fill="#f45422" stroke="#242321" stroke-width="7"/><circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M25 47h50M50 22v50M32 28c13 11 13 27 0 39M68 28C55 39 55 55 68 67" fill="none" stroke="#242321" stroke-width="5"/></svg>`;}
+function pinLogo(){return `<svg viewBox="0 0 100 150" aria-hidden="true"><path d="M50 6C24 6 8 25 8 48c0 21 25 73 34 90 4 8 12 8 16 0 9-17 34-69 34-90C92 25 76 6 50 6Z" fill="#f45422" stroke="#242321" stroke-width="7"/>${SPORT.pinGlyph}</svg>`;}
 function brandLockup({compact=false,heading=false,tagline=false}={}){
  const wrapper=compact?'span':'div',wordmark=heading?'h2':'span';
  return `<${wrapper} class="brand-lockup ${compact?'brand-lockup--compact':'brand-lockup--stacked'}"><span class="brand-mark">${pinLogo()}</span><${wordmark} class="brand-wordmark">Bucketlist</${wordmark}>${tagline?'<span class="brand-tagline">Let’s Play.</span>':''}</${wrapper}>`;

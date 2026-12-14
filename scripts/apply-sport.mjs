@@ -15,6 +15,7 @@ const FILES=['public/index.html','public/app.js','public/demo.js','public/direct
 // Exact phrases first (longest first), then the generic sport word.
 const PHRASES={
  pickleball:[
+  ['REAL COURTS · SAMPLE GAMES','PICKLEBALL SAMPLE · DEMO GAMES'],
   ['I can bring the ball and two spare pinnies.','I can bring two paddles and a spare ball.'],
   ['Bring a light and dark shirt. ','Bring your paddle and water. '],
   ['Bring water and a light and dark shirt.','Bring water and your paddle.'],
@@ -49,6 +50,7 @@ const PHRASES={
   ['Basketball','Pickleball'],['basketball','pickleball']
  ],
  tennis:[
+  ['REAL COURTS · SAMPLE GAMES','TENNIS SAMPLE · DEMO GAMES'],
   ['I can bring the ball and two spare pinnies.','I can bring a fresh can of balls.'],
   ['Bring a light and dark shirt. ','Bring your racket and water. '],
   ['Bring water and a light and dark shirt.','Bring water and your racket.'],
@@ -83,6 +85,7 @@ const PHRASES={
   ['Basketball','Tennis'],['basketball','tennis']
  ],
  soccer:[
+  ['REAL COURTS · SAMPLE GAMES','SOCCER SAMPLE · DEMO GAMES'],
   ['I can bring the ball and two spare pinnies.','I can bring a ball and a stack of pinnies.'],
   ['Sunset five-on-five','Sunset seven-a-side'],
   ['Weekend hoops. Everyone is welcome.','Weekend kickabouts. Everyone is welcome.'],
@@ -115,7 +118,9 @@ const PHRASES={
  ]
 };
 // Icon names and other code keys that contain the sport word but aren't text.
-const KEEP=['data-nav-icon="basketball"'];
+const KEEP=[];
+// The Games tab's basketball icon becomes a calendar.
+const ICONS=[['data-nav-icon="basketball"','data-nav-icon="calendar"']];
 const PLACE={court:'field',courts:'fields',Court:'Field',Courts:'Fields',COURT:'FIELD',COURTS:'FIELDS'};
 if(!PHRASES[sport]){console.error('Usage: node scripts/apply-sport.mjs pickleball|tennis|soccer [--dry-run]');process.exit(1);}
 
@@ -133,7 +138,8 @@ function phrases(text){
  for(const [k,v] of hold)text=text.split(v).join(k);
  return text;
 }
-const rewrite=text=>placeWords(phrases(text));
+// Exact code keys ('basketball', 'court') are compared against, not shown.
+const rewrite=text=>/^(basketball|courts?)$/.test(text)?text:placeWords(phrases(text));
 
 // Minimal JS scanner: rewrites only string and template text, never code,
 // comments or regular expressions.
@@ -164,7 +170,7 @@ function rewriteJs(src,changes){
 }
 // HTML: rewrite text and attribute values; the guards in placeWords keep
 // class names, ids and data attributes as they are.
-function rewriteHtml(src,changes){return src.replace(/>([^<]+)</g,(m,t)=>{const n=rewrite(t);if(n!==t)changes.push([t,n]);return '>'+n+'<';}).replace(/(\s(?:content|placeholder|aria-label|title|alt|value)=")([^"]*)"/g,(m,a,v)=>{const n=rewrite(v);if(n!==v)changes.push([v,n]);return a+n+'"';});}
+function rewriteHtml(src,changes){for(const [from,to] of ICONS)src=src.split(from).join(to);return src.replace(/>([^<]+)</g,(m,t)=>{const n=rewrite(t);if(n!==t)changes.push([t,n]);return '>'+n+'<';}).replace(/(\s(?:content|placeholder|aria-label|title|alt|value)=")([^"]*)"/g,(m,a,v)=>{const n=rewrite(v);if(n!==v)changes.push([v,n]);return a+n+'"';});}
 
 const sportFile=new URL('../public/sport.js',import.meta.url);
 let sportSrc=await readFile(sportFile,'utf8');

@@ -7,7 +7,9 @@ const SPORT_ID = 'basketball';
 
 const PROFILES = {
  basketball:{
-  id:'basketball',name:'Basketball',osmTag:'basketball',
+  id:'basketball',
+  // Drawn inside the map pin and the header logo.
+  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M25 47h50M50 22v50M32 28c13 11 13 27 0 39M68 28C55 39 55 55 68 67" fill="none" stroke="#242321" stroke-width="5"/>',name:'Basketball',osmTag:'basketball',
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'run',
   adaptive:'Adaptive basketball',
@@ -19,7 +21,9 @@ const PROFILES = {
   directory:true
  },
  pickleball:{
-  id:'pickleball',name:'Pickleball',osmTag:'pickleball',
+  id:'pickleball',
+  // Drawn inside the map pin and the header logo.
+  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><g fill="#242321"><circle cx="50" cy="35" r="4"/><circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/><circle cx="50" cy="59" r="4"/><circle cx="50" cy="47" r="3"/></g>',name:'Pickleball',osmTag:'pickleball',
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'open play',
   adaptive:'Adaptive pickleball',
@@ -30,7 +34,9 @@ const PROFILES = {
   directory:false
  },
  tennis:{
-  id:'tennis',name:'Tennis',osmTag:'tennis',
+  id:'tennis',
+  // Drawn inside the map pin and the header logo.
+  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M30 30c12 9 12 25 0 34M70 30c-12 9-12 25 0 34" fill="none" stroke="#242321" stroke-width="5"/>',name:'Tennis',osmTag:'tennis',
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'hit',
   adaptive:'Adaptive tennis',
@@ -41,7 +47,9 @@ const PROFILES = {
   directory:false
  },
  soccer:{
-  id:'soccer',name:'Soccer',osmTag:'soccer',
+  id:'soccer',
+  // Drawn inside the map pin and the header logo.
+  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M50 36l10 7-4 12H44l-4-12Z" fill="#242321"/><path d="M50 36V23M60 43l12-4M56 55l7 10M44 55l-7 10M40 43l-12-4" fill="none" stroke="#242321" stroke-width="4"/>',name:'Soccer',osmTag:'soccer',
   place:'field',places:'fields',Place:'Field',Places:'Fields',
   game:'pickup game',
   adaptive:'Adaptive soccer',
