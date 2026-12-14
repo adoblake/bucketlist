@@ -185,3 +185,17 @@ for(const f of FILES){
  else if(out!==src)await writeFile(url,out);
 }
 console.log(`${dry?'Would rewrite':'Rewrote'} ${total} text fragments for ${sport}.`);
+// App icons: the logo pin in this sport's colors. The PNGs need Playwright's
+// Chromium; without it, the SVGs are still updated and the PNGs are left as they were.
+if(!dry){
+ const {PIN_MARKUP}=await import(new URL('../public/sport.js?'+Date.now(),import.meta.url).href);
+ const pin=`<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">${PIN_MARKUP}</svg>`;
+ const app=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#242321"/><g transform="translate(116 46) scale(2.8)">${PIN_MARKUP}</g></svg>`;
+ await writeFile(new URL('../public/icons/bucketlist.svg',import.meta.url),pin);
+ await writeFile(new URL('../public/icons/app-icon.svg',import.meta.url),app);
+ try{
+  const {chromium}=await import('playwright');const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE||undefined});
+  for(const size of [180,192,512]){const page=await browser.newPage({viewport:{width:size,height:size}});await page.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${app}`);await page.screenshot({path:new URL(`../public/icons/icon-${size}.png`,import.meta.url).pathname});await page.close();}
+  await browser.close();console.log('Rebuilt the app icons in this sport’s colors.');
+ }catch(e){console.log('App icon SVGs updated; render the PNGs with Playwright to finish ('+e.message.split('\n')[0]+').');}
+}

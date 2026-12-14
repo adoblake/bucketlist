@@ -7,9 +7,10 @@ const SPORT_ID = 'pickleball';
 
 const PROFILES = {
  basketball:{
-  id:'basketball',
-  // Drawn inside the map pin and the header logo.
-  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M25 47h50M50 22v50M32 28c13 11 13 27 0 39M68 28C55 39 55 55 68 67" fill="none" stroke="#242321" stroke-width="5"/>',name:'Basketball',osmTag:'basketball',
+  id:'basketball',name:'Basketball',osmTag:'basketball',
+  // Logo colors (pin, its outline, the ball and its lines) and the ball drawn on the pin.
+  colors:{pin:'#f15a29',outline:'#231f20',ball:'none',lines:'#231f20'},
+  glyph:c=>`<circle cx="50" cy="47" r="25" fill="${c.ball}" stroke="${c.lines}" stroke-width="6"/><path d="M25 47h50M50 22v50M32 28c13 11 13 27 0 39M68 28C55 39 55 55 68 67" fill="none" stroke="${c.lines}" stroke-width="5"/>`,
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'run',
   adaptive:'Adaptive basketball',
@@ -21,9 +22,10 @@ const PROFILES = {
   directory:true
  },
  pickleball:{
-  id:'pickleball',
-  // Drawn inside the map pin and the header logo.
-  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><g fill="#242321"><circle cx="50" cy="35" r="4"/><circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/><circle cx="50" cy="59" r="4"/><circle cx="50" cy="47" r="3"/></g>',name:'Pickleball',osmTag:'pickleball',
+  id:'pickleball',name:'Pickleball',osmTag:'pickleball',
+  // Logo colors (pin, its outline, the ball and its lines) and the ball drawn on the pin.
+  colors:{pin:'#f8f8f9',outline:'#231f20',ball:'none',lines:'#be1e2d'},
+  glyph:c=>`<circle cx="50" cy="47" r="25" fill="${c.ball}" stroke="${c.lines}" stroke-width="6"/><g fill="${c.lines}"><circle cx="50" cy="35" r="4"/><circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/><circle cx="50" cy="59" r="4"/><circle cx="50" cy="47" r="3"/></g>`,
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'open play',
   adaptive:'Adaptive pickleball',
@@ -34,9 +36,10 @@ const PROFILES = {
   directory:false
  },
  tennis:{
-  id:'tennis',
-  // Drawn inside the map pin and the header logo.
-  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M30 30c12 9 12 25 0 34M70 30c-12 9-12 25 0 34" fill="none" stroke="#242321" stroke-width="5"/>',name:'Tennis',osmTag:'tennis',
+  id:'tennis',name:'Tennis',osmTag:'tennis',
+  // Logo colors (pin, its outline, the ball and its lines) and the ball drawn on the pin.
+  colors:{pin:'#d7df23',outline:'#231f20',ball:'none',lines:'#ffffff'},
+  glyph:c=>`<circle cx="50" cy="47" r="25" fill="${c.ball}" stroke="${c.lines}" stroke-width="6"/><path d="M30 30c12 9 12 25 0 34M70 30c-12 9-12 25 0 34" fill="none" stroke="${c.lines}" stroke-width="5"/>`,
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'hit',
   adaptive:'Adaptive tennis',
@@ -47,9 +50,10 @@ const PROFILES = {
   directory:false
  },
  soccer:{
-  id:'soccer',
-  // Drawn inside the map pin and the header logo.
-  pinGlyph:'<circle cx="50" cy="47" r="25" fill="none" stroke="#242321" stroke-width="6"/><path d="M50 36l10 7-4 12H44l-4-12Z" fill="#242321"/><path d="M50 36V23M60 43l12-4M56 55l7 10M44 55l-7 10M40 43l-12-4" fill="none" stroke="#242321" stroke-width="4"/>',name:'Soccer',osmTag:'soccer',
+  id:'soccer',name:'Soccer',osmTag:'soccer',
+  // Logo colors (pin, its outline, the ball and its lines) and the ball drawn on the pin.
+  colors:{pin:'#27aae1',outline:'#231f20',ball:'#ffffff',lines:'#231f20'},
+  glyph:c=>`<circle cx="50" cy="47" r="25" fill="${c.ball}" stroke="${c.lines}" stroke-width="6"/><path d="M50 36l10 7-4 12H44l-4-12Z" fill="${c.lines}"/><path d="M50 36V23M60 43l12-4M56 55l7 10M44 55l-7 10M40 43l-12-4" fill="none" stroke="${c.lines}" stroke-width="4"/>`,
   place:'field',places:'fields',Place:'Field',Places:'Fields',
   game:'pickup game',
   adaptive:'Adaptive soccer',
@@ -62,6 +66,8 @@ const PROFILES = {
 };
 
 export const SPORT = PROFILES[SPORT_ID];
+// The map pin, header logo and app icon: the logo pin with this sport's ball.
+export const PIN_MARKUP = `<path d="M50 6C24 6 8 25 8 48c0 21 25 73 34 90 4 8 12 8 16 0 9-17 34-69 34-90C92 25 76 6 50 6Z" fill="${SPORT.colors.pin}" stroke="${SPORT.colors.outline}" stroke-width="7"/>${SPORT.glyph(SPORT.colors)}`;
 export const STAT_KEYS = SPORT.stats.map(s=>s.key);
 // "sport=basketball;tennis" counts for both sports, so match one list item.
 export const SPORT_TAG_RE = new RegExp(`(^|;)\\s*${SPORT.osmTag}\\s*(;|$)`);
