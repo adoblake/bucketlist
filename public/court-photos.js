@@ -113,7 +113,9 @@ export function mountCourtHero(container,court,{creditElement,dateElement,onOpen
  container.dataset.courtId=court.id;
  container.innerHTML='<button type="button" class="plan-photo-view"><span class="plan-photo-status" role="status">Loading court photo…</span></button>';
  const button=container.querySelector('button'),status=container.querySelector('.plan-photo-status');
- button.setAttribute('aria-label','View photos and court details for '+court.name);button.onclick=onOpen;
+ // The spoken name starts with any visible status text (WCAG 2.5.3, label in name).
+ const label=()=>button.setAttribute('aria-label',(status.hidden?'':status.textContent+' · ')+'View photos and court details for '+court.name);
+ label();new MutationObserver(label).observe(status,{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});button.onclick=onOpen;
  const active=()=>!disposed&&container.isConnected;
  function paint(photo,isGround){
   if(!active())return;
