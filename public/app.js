@@ -12,8 +12,8 @@ import { discoverCourtsInBounds, searchPlace, describeArea } from './directory.j
 import { loadDirectoryCourts } from './us-courts.js';
 import { AUDIENCE_FILTERS, AUDIENCE_NOUNS, audienceLabel, gameAudience, matchesAudience } from './game-audience.js';
 import { createShowcase } from './demo.js';
-import { SPORT, STAT_KEYS, sportKey, PIN_MARKUP, LOGO_VIEWBOX } from './sport.js';
-document.documentElement.style.setProperty('--pin',SPORT.colors.pin);
+import { SPORT, STAT_KEYS, sportKey, PIN_MARKUP, LOGO_VIEWBOX, accentCss } from './sport.js';
+document.documentElement.style.setProperty('--pin',SPORT.colors.pin);{const css=accentCss();if(css){const tag=document.createElement('style');tag.textContent=css;document.head.append(tag);}}
 import { teamCapacity, canJoinTeam, visiblePlayer, statSummary, validStatEntry, availableGames } from './domain.js';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
