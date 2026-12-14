@@ -1,10 +1,12 @@
 # Publishes the phone web app (web-dist) to the gh-pages branch that GitHub Pages serves,
 # so the live site always matches main: on every push to main, after each monthly court refresh, or by hand.
+# The sport samples (claude/<sport>-sample branches) are published beside it under samples/<sport>/ as
+# previews; they never replace the live app, whichever branch triggers the run.
 name: Deploy site
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/pickleball-sample', 'claude/tennis-sample', 'claude/soccer-sample']
   workflow_run:
     workflows: ['Refresh court directory']
     types: [completed]
@@ -39,6 +41,20 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build:web
+      - name: Build sport previews
+        run: |
+          for sport in pickleball tennis soccer; do
+            if ! git fetch --depth 1 origin "claude/$sport-sample"; then echo "::warning::No claude/$sport-sample branch, so no $sport preview."; continue; fi
+            git worktree add -f "preview-$sport" FETCH_HEAD
+            ln -s "$PWD/node_modules" "preview-$sport/node_modules"
+            if ! (cd "preview-$sport" && npm run build:web); then echo "::warning::The $sport preview did not build; it is left out."; continue; fi
+            # A preview must keep its offline cache apart from the live app's, or each would clear the other's.
+            if ! grep -q "const CACHE='bucketlist-$sport-" "preview-$sport/web-dist/sw.js"; then echo "::warning::The $sport preview shares the live app's offline cache name; it is left out."; continue; fi
+            mkdir -p "web-dist/samples/$sport"
+            cp -a "preview-$sport/web-dist/." "web-dist/samples/$sport/"
+            # Samples never load the nationwide basketball directory.
+            rm -rf "web-dist/samples/$sport/data/us"
+          done
       - name: Publish to gh-pages
         run: |
           git config user.name 'github-actions[bot]'
@@ -51,5 +67,5 @@ jobs:
           cd site
           git add -A
           if git diff --cached --quiet; then echo 'Site already up to date.'; exit 0; fi
-          git commit -q -m "Deploy site from main ${GITHUB_SHA::7}"
+          git commit -q -m "Deploy site from main $(git -C .. rev-parse --short HEAD)"
           git push origin HEAD:gh-pages

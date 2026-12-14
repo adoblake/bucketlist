@@ -1,4 +1,5 @@
 import {COMMUNITY_APP_URL} from './site-config.js';
+import {SPORT} from './sport.js';
 const imageryService='https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer';
 const imageryAttribution='Esri, Vantor, Earthstar Geographics, and the GIS User Community';
 const aerialPhotoCache=new Map(),aerialDateCache=new Map();
@@ -14,7 +15,8 @@ const curatedCourtPhotos={
 export function groundPhotoForCourt(court){
  if(court.shared&&court.photoUrl){try{const u=new URL(court.photoUrl);if(u.origin===new URL(COMMUNITY_APP_URL).origin&&/^\/api\/public\/courts\/shared-[a-f0-9-]{36}\/photo$/.test(u.pathname))return {url:u.href,sourceUrl:new URL('../play/?court='+encodeURIComponent(court.id),COMMUNITY_APP_URL).href,credit:'Court contributor',alt:'Photo of '+court.courtName+' inside '+court.parkName+', '+court.city,contributed:true};}catch{}}
  const key=String(court.city||'').toLowerCase()+':'+String(court.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
- return curatedCourtPhotos[key]||null;
+ // The curated photos show basketball courts.
+ return SPORT.id==='basketball'?curatedCourtPhotos[key]||null:null;
 }
 export function courtPhotoBounds(court,widthMeters=180){
  const {lat,lng}=court;
