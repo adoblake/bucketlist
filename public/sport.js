@@ -8,9 +8,8 @@ const SPORT_ID = 'soccer';
 const PROFILES = {
  basketball:{
   id:'basketball',name:'Basketball',osmTag:'basketball',
-  // Logo colors (pin, its outline, the ball and its lines) and the ball drawn on the pin.
+  // Logo colors: the pin, its outline, the ball's fill and its lines.
   colors:{pin:'#f15a29',outline:'#231f20',ball:'none',lines:'#231f20'},
-  glyph:c=>`<circle cx="50" cy="47" r="25" fill="${c.ball}" stroke="${c.lines}" stroke-width="6"/><path d="M25 47h50M50 22v50M32 28c13 11 13 27 0 39M68 28C55 39 55 55 68 67" fill="none" stroke="${c.lines}" stroke-width="5"/>`,
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'run',
   adaptive:'Adaptive basketball',
@@ -23,9 +22,8 @@ const PROFILES = {
  },
  pickleball:{
   id:'pickleball',name:'Pickleball',osmTag:'pickleball',
-  // Logo colors (pin, its outline, the ball and its lines) and the ball drawn on the pin.
-  colors:{pin:'#f8f8f9',outline:'#231f20',ball:'none',lines:'#be1e2d'},
-  glyph:c=>`<circle cx="50" cy="47" r="25" fill="${c.ball}" stroke="${c.lines}" stroke-width="6"/><g fill="${c.lines}"><circle cx="50" cy="35" r="4"/><circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/><circle cx="50" cy="59" r="4"/><circle cx="50" cy="47" r="3"/></g>`,
+  // Logo colors: the pin, its outline, the ball's fill and its lines.
+  colors:{pin:'#d7df23',outline:'#231f20',ball:'none',lines:'#ffffff'},
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'open play',
   adaptive:'Adaptive pickleball',
@@ -37,9 +35,8 @@ const PROFILES = {
  },
  tennis:{
   id:'tennis',name:'Tennis',osmTag:'tennis',
-  // Logo colors (pin, its outline, the ball and its lines) and the ball drawn on the pin.
+  // Logo colors: the pin, its outline, the ball's fill and its lines.
   colors:{pin:'#d7df23',outline:'#231f20',ball:'none',lines:'#ffffff'},
-  glyph:c=>`<circle cx="50" cy="47" r="25" fill="${c.ball}" stroke="${c.lines}" stroke-width="6"/><path d="M30 30c12 9 12 25 0 34M70 30c-12 9-12 25 0 34" fill="none" stroke="${c.lines}" stroke-width="5"/>`,
   place:'court',places:'courts',Place:'Court',Places:'Courts',
   game:'hit',
   adaptive:'Adaptive tennis',
@@ -51,9 +48,8 @@ const PROFILES = {
  },
  soccer:{
   id:'soccer',name:'Soccer',osmTag:'soccer',
-  // Logo colors (pin, its outline, the ball and its lines) and the ball drawn on the pin.
+  // Logo colors: the pin, its outline, the ball's fill and its lines.
   colors:{pin:'#27aae1',outline:'#231f20',ball:'#ffffff',lines:'#231f20'},
-  glyph:c=>`<circle cx="50" cy="47" r="25" fill="${c.ball}" stroke="${c.lines}" stroke-width="6"/><path d="M50 36l10 7-4 12H44l-4-12Z" fill="${c.lines}"/><path d="M50 36V23M60 43l12-4M56 55l7 10M44 55l-7 10M40 43l-12-4" fill="none" stroke="${c.lines}" stroke-width="4"/>`,
   place:'field',places:'fields',Place:'Field',Places:'Fields',
   game:'pickup game',
   adaptive:'Adaptive soccer',
@@ -67,7 +63,14 @@ const PROFILES = {
 
 export const SPORT = PROFILES[SPORT_ID];
 // The map pin, header logo and app icon: the logo pin with this sport's ball.
-export const PIN_MARKUP = `<path d="M50 6C24 6 8 25 8 48c0 21 25 73 34 90 4 8 12 8 16 0 9-17 34-69 34-90C92 25 76 6 50 6Z" fill="${SPORT.colors.pin}" stroke="${SPORT.colors.outline}" stroke-width="7"/>${SPORT.glyph(SPORT.colors)}`;
+// The Bucketlist logo: one pin and ball drawing for every sport, in that
+// sport's colors. Drawn on a 1080 grid; LOGO_VIEWBOX crops it to the pin.
+export const LOGO_VIEWBOX = '190 17 700 1046';
+export function logoMarkup(c){
+ return `<path d="M854.984 361.839C854.984 319.369 846.644 278.099 830.184 239.189C814.314 201.659 791.614 167.989 762.724 139.099C733.834 110.209 700.154 87.509 662.634 71.639C623.724 55.179 582.454 46.839 539.984 46.839C497.514 46.839 456.244 55.179 417.334 71.639C379.814 87.509 346.134 110.209 317.244 139.099C288.354 167.989 265.654 201.659 249.784 239.189C233.324 278.099 224.984 319.369 224.984 361.839C224.984 440.707 222.034 416.775 449.907 972.732C482.931 1053.304 597.036 1053.304 630.061 972.732C863.091 404.191 854.984 427.643 854.984 361.839Z" fill="${c.pin}" stroke="${c.outline}" stroke-width="50" stroke-linejoin="round"/>`+
+  `<g fill="none" stroke="${c.lines}" stroke-width="50" stroke-linejoin="round"><circle cx="539.983" cy="361.836" r="195" fill="${c.ball}"/><polyline points="731.593,361.836 539.983,361.836 348.373,361.836"/><path d="M384.294 244.415C421.034 272.955 447.284 314.345 456.314 361.835"/><path d="M623.644 361.835C632.664 314.335 658.934 272.945 695.674 244.415"/><line x1="539.984" y1="361.835" x2="539.984" y2="166.835"/><path d="M695.674 479.256C658.934 450.716 632.684 409.326 623.654 361.836"/><path d="M456.324 361.836C447.304 409.336 421.034 450.726 384.294 479.256"/><line x1="539.984" y1="361.836" x2="539.984" y2="556.836"/></g>`;
+}
+export const PIN_MARKUP = logoMarkup(SPORT.colors);
 export const STAT_KEYS = SPORT.stats.map(s=>s.key);
 // "sport=basketball;tennis" counts for both sports, so match one list item.
 export const SPORT_TAG_RE = new RegExp(`(^|;)\\s*${SPORT.osmTag}\\s*(;|$)`);

@@ -188,9 +188,10 @@ console.log(`${dry?'Would rewrite':'Rewrote'} ${total} text fragments for ${spor
 // App icons: the logo pin in this sport's colors. The PNGs need Playwright's
 // Chromium; without it, the SVGs are still updated and the PNGs are left as they were.
 if(!dry){
- const {PIN_MARKUP}=await import(new URL('../public/sport.js?'+Date.now(),import.meta.url).href);
- const pin=`<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">${PIN_MARKUP}</svg>`;
- const app=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#242321"/><g transform="translate(116 46) scale(2.8)">${PIN_MARKUP}</g></svg>`;
+ const {PIN_MARKUP,LOGO_VIEWBOX}=await import(new URL('../public/sport.js?'+Date.now(),import.meta.url).href);
+ const pin=`<svg viewBox="${LOGO_VIEWBOX}" xmlns="http://www.w3.org/2000/svg">${PIN_MARKUP}</svg>`;
+ // The pin is 1046 units tall in the logo grid; fit it to 430px, centred.
+ const app=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#242321"/><g transform="translate(34 34) scale(0.4111)"><g transform="translate(-190 -17)">${PIN_MARKUP}</g></g></svg>`;
  await writeFile(new URL('../public/icons/bucketlist.svg',import.meta.url),pin);
  await writeFile(new URL('../public/icons/app-icon.svg',import.meta.url),app);
  try{
