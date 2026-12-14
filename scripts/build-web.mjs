@@ -42,10 +42,10 @@ for(const [slug] of LEGAL_SLUGS){await mkdir(new URL('legal/'+slug+'/',out),{rec
 const sportSource=new URL('public/sport.js',root);
 const SPORT_ID=existsSync(sportSource)?((/const SPORT_ID = '(\w+)'/.exec(await readFile(sportSource,'utf8'))||[])[1]||'basketball'):'basketball';
 const cachePrefix=SPORT_ID==='basketball'?'bucketlist-':`bucketlist-${SPORT_ID}-`;
-const SPORT_NAMES={pickleball:'pickleball fields',tennis:'tennis fields',soccer:'soccer fields'};
+const SPORT_NAMES={pickleball:'pickleball courts',tennis:'tennis courts',soccer:'soccer fields'};
 const sportTitle=SPORT_ID[0].toUpperCase()+SPORT_ID.slice(1);
 const appName=SPORT_ID==='basketball'?'Bucketlist — Let’s Play.':`Bucketlist ${sportTitle} sample`;
-const appDescription=SPORT_ID==='basketball'?'Find soccer fields near you anywhere in the US and start pickup games with your crew.':`Sample preview: find ${SPORT_NAMES[SPORT_ID]||SPORT_ID+' places'} near you and plan pickup games with your crew. Games shown are demo games.`;
+const appDescription=SPORT_ID==='basketball'?'Find basketball courts near you anywhere in the US and start pickup games with your crew.':`Sample preview: find ${SPORT_NAMES[SPORT_ID]||SPORT_ID+' places'} near you and plan pickup games with your crew. Games shown are demo games.`;
 if(SPORT_ID==='basketball'&&existsSync(new URL('public/data/us/index.json',root)))await cp(new URL('public/data/us/',root),new URL('data/us/',out),{recursive:true});await writeFile(new URL('.nojekyll',out),'');
 await writeFile(new URL('manifest.webmanifest',out),JSON.stringify({id:'./',name:appName,short_name:SPORT_ID==='basketball'?'Bucketlist':'BL '+sportTitle,description:appDescription,start_url:'./',scope:'./',display:'standalone',orientation:'portrait',lang:'en-US',dir:'ltr',categories:['sports','social','lifestyle'],background_color:'#101111',theme_color:'#000000',icons:[{src:'./icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'./icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'./icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'maskable'},{src:'./icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]},null,2));
 await QRCode.toFile(new URL('share-qr.png',out).pathname,PUBLIC_APP_URL,{width:600,margin:3,errorCorrectionLevel:'M',color:{dark:'#000000',light:'#ffffff'}});

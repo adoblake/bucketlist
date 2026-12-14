@@ -10,7 +10,8 @@ import {readFile,writeFile} from 'node:fs/promises';
 
 const sport=process.argv[2];
 const dry=process.argv.includes('--dry-run');
-const FILES=['public/index.html','public/app.js','public/demo.js','public/directory.js','public/game-plan.js','public/app-updates.js','public/schedule.js','public/shared-courts.js','scripts/build-web.mjs'];
+const FILES=['public/index.html','public/app.js','public/demo.js','public/directory.js','public/game-plan.js','public/app-updates.js','public/schedule.js','public/shared-courts.js'];
+// Not scripts/build-web.mjs: it names the sport itself (install name, offline cache), so it stays identical to main's.
 
 // Exact phrases first (longest first), then the generic sport word.
 const PHRASES={
