@@ -15,6 +15,7 @@ Product direction lives in `PRODUCT.md`.
 
 ## Ship
 - Merge to `main`: the **Deploy site** workflow builds `web-dist` and publishes it to `gh-pages` (also after each monthly court refresh). `npm run publish:web` is the manual fallback; it never force-pushes.
+- Sport previews: the `claude/<sport>-sample` branches (pickleball, tennis, soccer) are published by the same workflow under `samples/<sport>/`, beside the live app. Never merge them into `main`: that replaces the live basketball app. Each builds with its own offline cache name.
 - The nationwide court directory (`public/data/us/`) is rebuilt monthly by the **Refresh court directory** workflow from Geofabrik extracts; don't hand-edit those files.
 - Play/community Worker: ships only through the Cloudflare deploy. `npm run build:community` builds `community-dist/worker.js` for local runs. Never ship the frontend `dist/` as the Worker.
 - Cloudflare (one origin for map + `/play/` + `/community/` + API): the **Deploy to Cloudflare** workflow, once its secrets exist. Setup and local dev in `docs/cloudflare.md`. Sign-in is email only and the Worker trusts no identity headers; keep it that way (`env.LOCAL_IDENTITY` is a local/test-only hook).
