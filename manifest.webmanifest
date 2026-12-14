@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Bucketlist — Let’s Play.",
   "short_name": "Bucketlist",
-  "description": "Find pickleball courts near you anywhere in the US and start pickup games with your crew.",
+  "description": "Find basketball courts near you anywhere in the US and start pickup games with your crew.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
