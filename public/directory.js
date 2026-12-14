@@ -1,4 +1,3 @@
-import { SPORT, SPORT_TAG_RE } from './sport.js';
 // Overpass outputs each park followed by its tagged basketball features.
 export function normalizeParkDirectory(elements, city='') {
  const found=new Map();let current=null;
@@ -6,10 +5,10 @@ export function normalizeParkDirectory(elements, city='') {
   if(!e||!['node','way','relation'].includes(e.type)||!Number.isSafeInteger(e.id))continue;
   const tags=e.tags||{},point=e.center||e;
   if(tags.leisure==='park'){
-   current={id:`osm-${e.type}-${e.id}`,name:String(tags.name||'Unnamed pickleball park'),city:String(tags['addr:city']||city),address:[tags['addr:housenumber'],tags['addr:street'],tags['addr:city']||city].filter(Boolean).join(' ')||'Address not mapped',lat:point.lat,lng:point.lon,description:'OpenStreetMap lists pickleball at this park. Access, opening hours, lighting, and court conditions need confirmation.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[]};
+   current={id:`osm-${e.type}-${e.id}`,name:String(tags.name||'Unnamed basketball park'),city:String(tags['addr:city']||city),address:[tags['addr:housenumber'],tags['addr:street'],tags['addr:city']||city].filter(Boolean).join(' ')||'Address not mapped',lat:point.lat,lng:point.lon,description:'OpenStreetMap lists basketball at this park. Access, opening hours, lighting, and court conditions need confirmation.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[]};
    if(found.has(current.id))current=found.get(current.id);
   }
-  if(current&&SPORT_TAG_RE.test(tags.sport||'')){
+  if(current&&/(^|;)basketball(;|$)/.test(tags.sport||'')){
    if(!current.courtIds.length&&Number.isFinite(point.lat)&&Number.isFinite(point.lon)){current.lat=point.lat;current.lng=point.lon;}
    const id=e.type+'-'+e.id;if(!current.courtIds.includes(id))current.courtIds.push(id);
    found.set(current.id,current);
@@ -20,7 +19,7 @@ export function normalizeParkDirectory(elements, city='') {
 export function parkQuery(lat,lon,radiusKm=16){
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>85||Math.abs(lon)>180)throw Error('Choose a valid map location.');
  const dy=radiusKm/111,dx=radiusKm/(111*Math.cos(lat*Math.PI/180));
- return `[out:json][timeout:35];nwr["leisure"="park"](${lat-dy},${lon-dx},${lat+dy},${lon+dx});foreach->.park(.park out tags center;.park map_to_area->.parkArea;nwr(area.parkArea)["sport"~"(^|;)${SPORT.osmTag}(;|$)"];out tags center;);`;
+ return `[out:json][timeout:35];nwr["leisure"="park"](${lat-dy},${lon-dx},${lat+dy},${lon+dx});foreach->.park(.park out tags center;.park map_to_area->.parkArea;nwr(area.parkArea)["sport"~"(^|;)basketball(;|$)"];out tags center;);`;
 }
 export async function discoverBasketballParks(query,signal,fetcher=fetch){
  let lat=33.475,lon=-112.02,city='Phoenix';
@@ -73,13 +72,13 @@ export function areaName(a){
 
 export function areaCourtQuery({south,west,north,east}){
  if(![south,west,north,east].every(Number.isFinite)||south>=north||west>=east||south< -85||north>85||west< -180||east>180||north-south>.6||east-west>.8)throw Error('Zoom in to search this map area.');
- return `[out:json][timeout:15];nwr["sport"~"(^|;)${SPORT.osmTag}(;|$)"]["access"!="private"](${south},${west},${north},${east});out tags center;`;
+ return `[out:json][timeout:15];nwr["sport"~"(^|;)basketball(;|$)"]["access"!="private"](${south},${west},${north},${east});out tags center;`;
 }
 
 export function normalizeAreaCourts(elements){
  const found=new Map();
- for(const e of elements){const t=e?.tags||{},p=e?.center||e;if(!e||!['node','way','relation'].includes(e.type)||!Number.isSafeInteger(e.id)||!SPORT_TAG_RE.test(t.sport||'')||t.access==='private'||!Number.isFinite(p?.lat)||!Number.isFinite(p?.lon)||Math.abs(p.lat)>85||Math.abs(p.lon)>180)continue;
- const id=`osm-${e.type}-${e.id}`;found.set(id,{id,name:String(t.name||'Pickleball court'),city:String(t['addr:city']||''),address:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' ')||'Mapped pickleball court · check the map for its location',lat:p.lat,lng:p.lon,description:'Pickleball is tagged in OpenStreetMap. Confirm public access, hours, and conditions before you go.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[e.type+'-'+e.id]});
+ for(const e of elements){const t=e?.tags||{},p=e?.center||e;if(!e||!['node','way','relation'].includes(e.type)||!Number.isSafeInteger(e.id)||!/(^|;)basketball(;|$)/.test(t.sport||'')||t.access==='private'||!Number.isFinite(p?.lat)||!Number.isFinite(p?.lon)||Math.abs(p.lat)>85||Math.abs(p.lon)>180)continue;
+ const id=`osm-${e.type}-${e.id}`;found.set(id,{id,name:String(t.name||'Basketball court'),city:String(t['addr:city']||''),address:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' ')||'Mapped basketball court · check the map for its location',lat:p.lat,lng:p.lon,description:'Basketball is tagged in OpenStreetMap. Confirm public access, hours, and conditions before you go.',source:'OpenStreetMap',sourceUrl:`https://www.openstreetmap.org/${e.type}/${e.id}`,courtIds:[e.type+'-'+e.id]});
  }
  return [...found.values()];
 }
