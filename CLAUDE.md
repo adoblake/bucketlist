@@ -19,6 +19,7 @@ Product direction lives in `PRODUCT.md`.
 - The nationwide court directory (`public/data/us/`) is rebuilt monthly by the **Refresh court directory** workflow from Geofabrik extracts; don't hand-edit those files.
 - Play/community Worker: ships only through the Cloudflare deploy. `npm run build:community` builds `community-dist/worker.js` for local runs. Never ship the frontend `dist/` as the Worker.
 - Cloudflare (one origin for map + `/play/` + `/community/` + API): the **Deploy to Cloudflare** workflow, once its secrets exist. Setup and local dev in `docs/cloudflare.md`. Sign-in is email only and the Worker trusts no identity headers; keep it that way (`env.LOCAL_IDENTITY` is a local/test-only hook).
+- App icons: `npm run build:icons` regenerates `public/icons/app-icon.svg`, `favicon.svg` and the PNGs (including the maskable ones) from the pin artwork in `public/icons/bucketlist.svg`; don't hand-edit them.
 - Legal pages: edit `legal/*.html`. `scripts/legal-pages.mjs` renders them for both the Worker (`/legal/<page>`) and the map site (`legal/<page>/`); the map menu links to the map-site copies.
 
 ## Gotchas
