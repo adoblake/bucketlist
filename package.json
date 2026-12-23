@@ -25,7 +25,8 @@
     "refresh:us-courts": "NODE_USE_ENV_PROXY=1 node scripts/build-us-courts.mjs",
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
     "dev:cloudflare": "SITE_URL=http://127.0.0.1:8787/ node scripts/build-cloudflare.mjs && wrangler d1 migrations apply bucketlist --local -c cloudflare-dist/wrangler.json && wrangler dev -c cloudflare-dist/wrangler.json --local --port 8787",
-    "test:cloudflare": "node tests/cloudflare.cjs"
+    "test:cloudflare": "node tests/cloudflare.cjs",
+    "build:icons": "node scripts/build-icons.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
